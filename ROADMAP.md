@@ -361,7 +361,10 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-11-15 (later):** steps 1-6 are done in code. Steps 5-6 (event log,
+> **Bookmark 2026-11-15 (latest):** steps 1-7 are done in code; 5-7 are not in a WebGL
+> build yet. Next: WebGL build, then step 8 (sound).
+>
+> Earlier: steps 1-6 are done in code. Steps 5-6 (event log,
 > scoring reveal) were checked in the Editor only, not in a build or a networked game;
 > the skip vote has only been tested with one voter. Next: WebGL build, then step 7.
 >
@@ -420,7 +423,7 @@ determination all worked. Everything below is on top of a working game.
       once every player has agreed to skip. A later settings screen gets an
       "always skip" tick for experienced players.
 
-- [ ] **7. Draft score preview** — hovering a territory card shows what it would be
+- [x] **7. Draft score preview** — hovering a territory card shows what it would be
       worth ("+6", "joins two domains") and focuses the affected domain. Territory
       cards first; buildings depend on where they are placed.
 

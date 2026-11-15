@@ -255,6 +255,9 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (cardData != null && ServiceLocator.TryGetService<IEventBus>(out var bus))
             bus.Publish(new CardInspectedEvent(cardData, thumbnail != null ? thumbnail.sprite : null));
 
+        // A territory card also lights up the domain claiming it would make.
+        ShowClaimPreview();
+
         // Move to front of sibling list so it's not covered
         transform.SetAsLastSibling();
     }
@@ -274,6 +277,23 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         {
             _linkedTile?.Highlight(false);
         }
+
+        if (UI.BoardFocus.IsActive(PreviewKey)) UI.BoardFocus.Clear();
+    }
+
+    private string PreviewKey => "claim-preview:" + (cardData != null ? cardData.Coordinate : coordinate);
+
+    private void ShowClaimPreview()
+    {
+        if (cardData == null || !cardData.IsTerritory) return;
+
+        var network = ServiceLocator.GetService<INetworkService>();
+        var grid = ServiceLocator.GetService<IGridService>();
+        var preview = network != null ? Scoring.ClaimPreview.For(network.LocalPlayerId, cardData.Coordinate, grid) : null;
+        if (preview?.Domain == null) return;
+
+        var tiles = preview.Domain.Tiles;
+        UI.BoardFocus.Show(PreviewKey, () => tiles);
     }
 
     /// <summary>

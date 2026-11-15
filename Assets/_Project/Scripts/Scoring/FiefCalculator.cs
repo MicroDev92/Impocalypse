@@ -26,9 +26,18 @@ namespace Scoring
         /// Finds all fiefs for a player and calculates their scores.
         /// </summary>
         public static List<Fief> CalculateFiefs(int actorNumber, IGridService gridService)
+            => CalculateFiefs(actorNumber, gridService, null);
+
+        /// <summary>
+        /// Same, but as if <paramref name="pretendOwned"/> already belonged to the
+        /// player. Nothing on the board changes; used to preview a claim.
+        /// </summary>
+        public static List<Fief> CalculateFiefs(int actorNumber, IGridService gridService, TileData pretendOwned)
         {
             var fiefs = new List<Fief>();
-            var ownedTiles = gridService.GetOwnedTiles(actorNumber);
+            var ownedTiles = new List<TileData>(gridService.GetOwnedTiles(actorNumber));
+            if (pretendOwned != null && !ownedTiles.Contains(pretendOwned)) ownedTiles.Add(pretendOwned);
+            bool Mine(TileData t) => t != null && (t == pretendOwned || t.IsOwnedBy(actorNumber));
             var visited = new HashSet<string>();
 
             foreach (var tile in ownedTiles)
@@ -49,7 +58,7 @@ namespace Scoring
                     var neighbors = gridService.GetOrthogonalNeighbors(current.coord);
                     foreach (var neighbor in neighbors)
                     {
-                        if (neighbor.IsOwnedBy(actorNumber) && !visited.Contains(neighbor.coord))
+                        if (Mine(neighbor) && !visited.Contains(neighbor.coord))
                         {
                             visited.Add(neighbor.coord);
                             queue.Enqueue(neighbor);
@@ -60,7 +69,7 @@ namespace Scoring
                     if (current.HasSkyLink)
                     {
                         var linked = gridService.GetTileByCoord(current.SkyLinkCoord);
-                        if (linked != null && linked.IsOwnedBy(actorNumber) && !visited.Contains(linked.coord))
+                        if (Mine(linked) && !visited.Contains(linked.coord))
                         {
                             visited.Add(linked.coord);
                             queue.Enqueue(linked);

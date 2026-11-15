@@ -251,7 +251,18 @@ public class TileInfoPanel : MonoBehaviour
 
         if (descriptionText != null)
         {
-            descriptionText.text = GameLexicon.CardDescription(card);
+            string text = GameLexicon.CardDescription(card);
+
+            // Territory cards also say what claiming the tile would do for you now.
+            if (card.IsTerritory)
+            {
+                var network = ServiceLocator.GetService<INetworkService>();
+                var grid = ServiceLocator.GetService<IGridService>();
+                var preview = network != null ? Scoring.ClaimPreview.For(network.LocalPlayerId, card.Coordinate, grid) : null;
+                if (preview != null) text += "\n\n" + preview.Describe();
+            }
+
+            descriptionText.text = text;
             descriptionText.gameObject.SetActive(true);
         }
     }

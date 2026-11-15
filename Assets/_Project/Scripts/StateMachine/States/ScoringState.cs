@@ -24,7 +24,11 @@ namespace StateMachine.States
         private float _timer;
         private bool _transitioned;
 
-        private const float ScoringDisplayTime = 4f;
+        // How long the scoring phase is held. It used to be a flat 4 seconds of
+        // status text; it now lasts as long as the reveal (UI.ScoringReveal) needs to
+        // walk every player's domains - about 5 s a player - unless all of them
+        // vote to skip it.
+        private float _displayTime = 4f;
 
         public override void Enter()
         {
@@ -49,6 +53,11 @@ namespace StateMachine.States
                 ? "Final scoring!"
                 : $"Round {round} scoring...";
 
+            bool finalRound = round >= maxRounds;
+            int playerCount = ServiceLocator.GetService<INetworkService>()?.GetPlayerIds()?.Count ?? 1;
+            _displayTime = UI.ScoringReveal.DurationFor(playerCount, finalRound);
+            UI.ScoringReveal.Begin(finalRound);
+
             _eventBus?.Publish(new UpdateHUDEvent(round, GamePhase.Scoring, status));
         }
 
@@ -57,7 +66,7 @@ namespace StateMachine.States
             if (_transitioned) return;
 
             _timer += Time.deltaTime;
-            if (_timer >= ScoringDisplayTime)
+            if (_timer >= _displayTime || UI.ScoringReveal.SkipAgreed)
             {
                 _transitioned = true;
                 Advance();
@@ -67,6 +76,7 @@ namespace StateMachine.States
         public override void Exit()
         {
             Debug.Log("[ScoringState] Exiting scoring state");
+            UI.ScoringReveal.End();
         }
 
         private void CalculateScores()

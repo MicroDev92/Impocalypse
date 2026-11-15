@@ -361,7 +361,11 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-11-15:** steps 1-4 are done in code. Steps 1-3 (board focus) were
+> **Bookmark 2026-11-15 (later):** steps 1-6 are done in code. Steps 5-6 (event log,
+> scoring reveal) were checked in the Editor only, not in a build or a networked game;
+> the skip vote has only been tested with one voter. Next: WebGL build, then step 7.
+>
+> Earlier: steps 1-4 are done in code. Steps 1-3 (board focus) were
 > checked in the Editor only, with sample players - not in a build, not on a phone,
 > not by touch. Next: WebGL build, step 0 with the new build, then step 5.
 >
@@ -409,7 +413,7 @@ determination all worked. Everything below is on top of a working game.
       public events (tiles claimed, buildings placed, camps evicted). Hovering or
       clicking a tile or card switches to info as today.
 
-- [ ] **6. Scoring reveal** — at the end of a round, walk the domains: focus each one
+- [x] **6. Scoring reveal** — at the end of a round, walk the domains: focus each one
       and show strength x wealth adding to the total. At the end of the game,
       reveal pacts one by one. Presentation only; the scores are already computed.
       Decided 2026-11-14: about 5 seconds per player (20 s with four), skippable

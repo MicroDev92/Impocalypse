@@ -404,7 +404,7 @@ determination all worked. Everything below is on top of a working game.
       Decided 2026-11-14: no number on the marker, art only, and watch how players
       react. Known risk: two and three towers are hard to tell apart at phone size.
 
-- [ ] **5. Right sidebar idle state** — the info panel stays exactly as it is. Only
+- [x] **5. Right sidebar idle state** — the info panel stays exactly as it is. Only
       its empty state changes: instead of one hint line it shows a short log of
       public events (tiles claimed, buildings placed, camps evicted). Hovering or
       clicking a tile or card switches to info as today.
@@ -431,10 +431,10 @@ determination all worked. Everything below is on top of a working game.
 
 - [ ] **Cleanup, alongside any step**
   - ~~Drop the lair~~ — done with step 4.
-  - One draft prompt, not two: the top bar and the Confirm button both say how
-    many cards to pick.
-  - Remove the old art nothing references any more (`building_markers.png`,
-    `ui_icons.png`, `Imp.png`-`Imp4.png`) after checking references.
+  - ~~One draft prompt, not two~~ - done: the top bar now only shows cards in hand.
+  - ~~Remove old unreferenced art~~ - done for building_markers.png and Imp.png-Imp4.png.
+    Still referenced, so kept: ui_icons.png (TopBar.prefab), city_mock.png
+    (CityMarker.prefab), Tiles/coord_slab.png (GameScene).
 
 - [ ] **10. Building placement animations** (idea from friends, 2026-11-14). Each
       building arrives with about a second of character, paired with its own sound:

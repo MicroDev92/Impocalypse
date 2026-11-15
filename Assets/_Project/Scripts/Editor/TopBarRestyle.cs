@@ -55,7 +55,8 @@ public static class TopBarRestyle
 
         Text(bar, "LeftGroup/RoundText", display, 24, IconRow.Bright, TextAlignmentOptions.MidlineLeft);
         Text(bar, "LeftGroup/PhaseText", display, 24, IconRow.Accent, TextAlignmentOptions.MidlineLeft);
-        Text(bar, "LeftGroup/DraftInfoText", display, 16, IconRow.Soft, TextAlignmentOptions.MidlineLeft);
+        var draftInfo = Text(bar, "LeftGroup/DraftInfoText", display, 16, IconRow.Soft, TextAlignmentOptions.MidlineLeft);
+        if (draftInfo != null) draftInfo.text = "Cards in hand: 0";   // placeholder until the first deal
         Text(bar, "StatusText", display, 22, IconRow.Bright, TextAlignmentOptions.Center);
         var onBoard = Text(bar, "ResourceGroup/OnBoardLabel", display, 16, IconRow.Soft, TextAlignmentOptions.MidlineRight);
         if (onBoard != null) onBoard.text = "On board";

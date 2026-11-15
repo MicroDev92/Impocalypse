@@ -372,7 +372,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -8}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &218771284
 MonoBehaviour:
@@ -2580,7 +2580,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.141, g: 0.078, b: 0.059, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2911,7 +2911,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -8}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1497551883
 MonoBehaviour:
@@ -4431,7 +4431,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2411705868000152923, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
       propertyPath: m_fontSize
-      value: 16
+      value: 22
       objectReference: {fileID: 0}
     - target: {fileID: 2411705868000152923, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
       propertyPath: m_fontStyle
@@ -4593,6 +4593,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: fe6ff97f4755fd5439653ca454b6615a, type: 3}
+    - target: {fileID: 3712376235483846747, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
+      propertyPath: m_text
+      value: 'Cards in hand: 0'
+      objectReference: {fileID: 0}
     - target: {fileID: 3712376235483846747, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
       propertyPath: m_fontSize
       value: 16
@@ -6034,7 +6038,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1732049159513440560, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
       propertyPath: m_fontSize
-      value: 18
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 1732049159513440560, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
       propertyPath: m_fontColor.b
@@ -6050,11 +6054,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1732049159513440560, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
       propertyPath: m_fontSizeBase
-      value: 18
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 1732049159513440560, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4288461014
+      objectReference: {fileID: 0}
+    - target: {fileID: 2194768873738646565, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2194768873738646565, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2194768873738646565, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -40
+      objectReference: {fileID: 0}
+    - target: {fileID: 2194768873738646565, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 44
+      objectReference: {fileID: 0}
+    - target: {fileID: 2194768873738646565, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 2232765072229247528, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
       propertyPath: m_AnchorMax.x
@@ -6831,6 +6855,9 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1216371895}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7975320992112507315, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7998655703771424962}
     - targetCorrespondingSourceObject: {fileID: 1905832554407636164, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1390144149}
@@ -6847,6 +6874,25 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1269279526}
   m_SourcePrefab: {fileID: 100100000, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+--- !u!1 &7998655703771424961 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7975320992112507315, guid: bb3f0b7a40c687d4ea97dbb253a04cdc, type: 3}
+  m_PrefabInstance: {fileID: 7998655703771424960}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7998655703771424962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7998655703771424961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f93e71d70aa64a40be4a04c609fb0cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.EventLogUI
+  maxRows: 9
+  maxCoordsPerRow: 4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

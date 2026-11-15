@@ -298,9 +298,10 @@ namespace UI
         {
             if (draftInfoText == null) return;
 
-            draftInfoText.text = canSubmit
-                ? $"Cards: {cardsInHand}  |  Picked {selected}/{required}"
-                : $"Cards: {cardsInHand}  |  Pick {required} cards ({selected}/{required})";
+            // Only what the Confirm button does not already say. It reads "Pick 2
+            // more" / "Confirm", so repeating the pick count here was the same
+            // instruction twice.
+            draftInfoText.text = $"Cards in hand: {cardsInHand}";
         }
     }
 }

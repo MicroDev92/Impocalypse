@@ -48,8 +48,24 @@ public static class RightSidebarRestyle
         var display = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(DisplayFontPath);
         if (display == null) Debug.LogWarning("[RightSidebarRestyle] Display font not found - headings keep their current font.");
 
-        // Empty state
-        Style(sidebar, "EmptyState/EmptyStateText", null, 18, TextSoft, FontStyles.Italic);
+        // Empty state: a log of recent board events, with the hint tucked underneath.
+        var hint = Style(sidebar, "EmptyState/EmptyStateText", null, 15, TextSoft, FontStyles.Italic);
+        if (hint != null)
+        {
+            var hintRect = hint.rectTransform;
+            Undo.RecordObject(hintRect, "Restyle Right Sidebar");
+            hintRect.anchorMin = new Vector2(0f, 0f);
+            hintRect.anchorMax = new Vector2(1f, 0f);
+            hintRect.pivot = new Vector2(0.5f, 0f);
+            hintRect.offsetMin = new Vector2(20f, 14f);
+            hintRect.offsetMax = new Vector2(-20f, 58f);
+            hint.alignment = TextAlignmentOptions.Center;
+            hint.raycastTarget = false;
+            EditorUtility.SetDirty(hint);
+        }
+        var emptyState = sidebar.Find("EmptyState");
+        if (emptyState != null && emptyState.GetComponent<UI.EventLogUI>() == null)
+            Undo.AddComponent<UI.EventLogUI>(emptyState.gameObject);
 
         // Header, preview, name
         Style(sidebar, "TileContentPanel/TileInfoHeader", display, 28, Accent, FontStyles.Normal);

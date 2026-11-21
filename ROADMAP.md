@@ -520,6 +520,35 @@ determination all worked. Everything below is on top of a working game.
       four-player games. If pacts are cut, replace them with other cards or keep
       the deck at 160+ (see the deck note under step 11).
 
+- [ ] **13. Diverge from Bunny Kingdom** (decided 2026-11-21). Required before any paid or
+      store release; not needed while it is a free game for friends on itch.
+  - Why: everything players see is original (theme, names, art, card text), but the
+    game underneath copies Bunny Kingdom's structure one-for-one. Rules and
+    mechanics are generally not protected by copyright, but a full structural copy
+    is easy to call a clone, and stores tend to act on a publisher's complaint
+    before weighing it.
+  - Copied one-for-one today: 10x10 board with one territory card per square;
+    Strength x Wealth domain scoring; 4 rounds of pick-2-and-pass; 21 citadels
+    (12/6/3); 6 camps; 3 sky towers; 3 provisions; 37 secret parchments (the count
+    was chosen to match, see DeckBuilder.cs).
+  - Already different: 18 farms incl. bazaars (deck 188 vs 182), own pact rules,
+    warcamp priority numbers, timers, board focus, scoring reveal, draft preview.
+    Planned and different: Blight (step 11), pact review (step 12).
+  - Directions to explore, each one only after it has been playtested:
+    - Own card counts and deck mix instead of matching numbers.
+    - A pact set designed from play data (step 12), not sized to 37.
+    - More take-that and interaction cards in the spirit of Blight.
+    - A structural change of our own: board size or shape, round count, or how
+      hands are passed.
+    - Imp-specific powers (each imp already has its own Blight theme).
+  - Alternative to diverging: ask IELLO (the publisher) about a licence.
+  - Before going commercial either way: an hour with a lawyer who knows game IP in
+    the countries it would be sold in.
+  - Housekeeping: Assets/Plans/impocalypse-ui-ux-rehaul.md calls the game "based on
+    Bunny Kingdom", and code comments and enum names (Carrot, Fief, City, Camp,
+    SkyTower, Parchment) still use its terms. Not shipped to players, but tidy
+    them before any release.
+
 - [ ] **Last: solo mode, then bots.** Solo is a Slay-the-Spire-style run built on the
       existing cards. Prototype one solo board (draft alone, the board erodes each
       round, hit a score target) before building any run structure around it.

@@ -27,6 +27,13 @@ playing a game, select it in the Project window and press play in the Inspector.
 | `total` | a player's round total | `ScoringReveal` |
 | `phase` | a new phase starts | `GamePhaseChangedEvent` |
 
+## Versions
+
+- **v1** (first pass): pitched oscillators. Feedback: "too synth-like".
+- **v2** (2026-11-21): textures only - grains (sand, paper fibre, rubble, crackle),
+  struck resonators (bone, wood, stone, iron) and filter sweeps (air, fire). The
+  card hover is parchment sliding over sand, as asked.
+
 ## Tuning
 
 - **Loudness per sound** and how much its pitch wanders: `Levels` in

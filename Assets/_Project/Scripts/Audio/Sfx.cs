@@ -36,20 +36,20 @@ namespace Audio
         private static readonly Dictionary<string, (float volume, float vary)> Levels = new()
         {
             { "click", (0.45f, 0.06f) },
-            { "hover", (0.18f, 0.08f) },
+            { "hover", (0.32f, 0.06f) },
             { "pick", (0.55f, 0.03f) },
-            { "unpick", (0.45f, 0.03f) },
+            { "unpick", (0.50f, 0.04f) },
             { "deny", (0.55f, 0.04f) },
-            { "imp_land", (0.60f, 0.10f) },
+            { "imp_land", (0.70f, 0.10f) },
             { "build", (0.75f, 0.06f) },
             { "timer_tick", (0.45f, 0.00f) },
             { "timer_last", (0.60f, 0.00f) },
             { "score_tick", (0.35f, 0.00f) },
-            { "domain", (0.50f, 0.00f) },
-            { "total", (0.60f, 0.00f) },
-            { "phase", (0.55f, 0.00f) },
-            { "focus", (0.40f, 0.04f) },
-            { "unfocus", (0.30f, 0.04f) },
+            { "domain", (0.42f, 0.00f) },
+            { "total", (0.50f, 0.00f) },
+            { "phase", (0.70f, 0.00f) },
+            { "focus", (0.55f, 0.05f) },
+            { "unfocus", (0.42f, 0.05f) },
         };
 
         private static SfxHost _host;

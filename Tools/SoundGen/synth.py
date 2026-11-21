@@ -5,11 +5,13 @@
 
 Pure Python, no dependencies. Every effect is built from a few layers:
 
-  - a TRANSIENT: a very short burst of filtered noise or a high click that gives
-    the attack its "crisp" edge;
-  - a BODY: a pitched tone with a fast pitch drop or rise, which is what makes a
-    sound feel like an object rather than a beep;
-  - sometimes a TAIL: a ring or a puff that decays quickly.
+  - GRAINS: thousands of tiny noise specks - sand, paper fibre, rubble, crackle;
+  - RESONATORS: a noise strike rung through a few decaying modes - bone, wood,
+    stone, iron;
+  - SWEEPS: noise through a moving filter - air, fire, a slide.
+
+There are no plain oscillators in the recipes: the first version used them and
+sounded like a synth, not like a hell full of parchment and stone.
 
 Rules that keep them pleasant to hear a hundred times in a game:
   - short (most under 200 ms), with a fade at both ends so nothing clicks;
@@ -159,98 +161,190 @@ def save(name, layer):
     return path, len(layer) / RATE
 
 
+# ---------------------------------------------------------------- textures
+# Version 2 (2026-11-21): "too synth-like". Pitched oscillators are gone from the
+# recipes. Everything is built from things that behave like physical sound:
+#   grains     - thousands of tiny noise specks: sand, paper fibre, rubble, crackle
+#   resonate   - a noise strike rung through a few decaying modes: bone, wood,
+#                stone, iron; the modes are what make it sound like an object
+#   sweep      - noise through a moving filter: air, fire, a slide
+
+
+def grains(seconds, rate, band=(2500, 1.0), glen=(0.0006, 0.0025), shape=None, amp=(0.25, 1.0), seed=1):
+    """Poisson-scattered noise grains. `rate` is grains per second at full density;
+    `shape(t)` (t from 0 to 1) scales the density over time."""
+    rng = random.Random(seed)
+    length = n(seconds)
+    out = [0.0] * length
+    t = 0.0
+    while t < seconds:
+        density = rate * (shape(t / seconds) if shape else 1.0)
+        t += rng.expovariate(max(density, 1.0))
+        if t >= seconds:
+            break
+        g = n(rng.uniform(*glen))
+        a = rng.uniform(*amp)
+        start = n(t)
+        for i in range(g):
+            if start + i >= length:
+                break
+            w = 0.5 - 0.5 * math.cos(TAU * i / g)   # hann window
+            out[start + i] += rng.uniform(-1, 1) * w * a
+    if band:
+        out = biquad(out, "bp", band[0], band[1])
+    return out
+
+
+def resonate(seconds, modes, strike=0.004, strike_band=None, seed=2):
+    """A struck object: each mode is (freq, decay seconds, amplitude). The modes
+    decay exponentially from a random phase, and a short noise strike sits on top."""
+    rng = random.Random(seed)
+    length = n(seconds)
+    out = [0.0] * length
+    for freq, decay, amp in modes:
+        ph = rng.uniform(0, TAU)
+        w = TAU * freq / RATE
+        for i in range(length):
+            out[i] += math.sin(ph + w * i) * amp * math.exp(-i / RATE / decay)
+    if strike > 0:
+        s = noise(strike, attack=0.0003, decay=strike * 0.5, seed=seed + 100)
+        if strike_band:
+            s = biquad(s, "bp", strike_band[0], strike_band[1])
+        out = mix(out, gain(s, 0.6))
+    # a sub-millisecond attack so the modes do not start with a click
+    a = n(0.0008)
+    for i in range(min(a, length)):
+        out[i] *= i / a
+    return out
+
+
+def sweep(layer, f0, f1, q=0.9, curve=1.0):
+    """Band-pass whose centre glides from f0 to f1 while keeping filter state."""
+    out, x1, x2, y1, y2 = [], 0.0, 0.0, 0.0, 0.0
+    length = len(layer)
+    b0 = b1 = b2 = a1 = a2 = 0.0
+    for i, x in enumerate(layer):
+        if i % 32 == 0:
+            k = (i / max(1, length - 1)) ** curve
+            f = f0 * (f1 / f0) ** k
+            w = TAU * f / RATE
+            cw, sw = math.cos(w), math.sin(w)
+            alpha = sw / (2 * q)
+            a0 = 1 + alpha
+            b0, b1, b2 = alpha / a0, 0.0, -alpha / a0
+            a1, a2 = -2 * cw / a0, (1 - alpha) / a0
+        y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+        out.append(y)
+        x2, x1, y2, y1 = x1, x, y1, y
+    return out
+
+
+def thud(seconds, cutoff, decay, seed):
+    """Low, soft impact: lowpassed noise, the 'body' of something heavy landing."""
+    return biquad(biquad(noise(seconds, attack=0.002, decay=decay, seed=seed), "lp", cutoff), "lp", cutoff)
+
+
+def bump(t):          # density rising then falling
+    return math.sin(math.pi * t) ** 0.8
+
+
+def fade(t):          # density falling away
+    return (1 - t) ** 1.6
+
+
 # ---------------------------------------------------------------- recipes
 # Each returns a list of samples. Comments say what the sound is FOR.
 
-def click():         # any UI button: tight and tiny
-    return mix(biquad(noise(0.012, decay=0.006, seed=3), "hp", 3000),
-               gain(tone(0.05, 1400, 900, "sine", glide=0.02, decay=0.03), 0.6))
+def click():         # any UI button: a dry bone tap
+    return resonate(0.06, [(1750, 0.010, 1.0), (2980, 0.007, 0.5), (4600, 0.004, 0.3)],
+                    strike=0.003, strike_band=(4000, 1.2), seed=21)
 
 
-def hover():         # card under the pointer: barely there
-    return gain(tone(0.03, 2400, 2600, "sine", glide=0.01, decay=0.015), 0.5)
+def hover():         # a card under the pointer: parchment sliding over sand
+    sand = grains(0.13, 2600, band=(3800, 0.7), glen=(0.0004, 0.0016), shape=bump, amp=(0.15, 1.0), seed=22)
+    fibre = grains(0.13, 500, band=(1800, 1.1), glen=(0.001, 0.004), shape=bump, amp=(0.2, 0.7), seed=23)
+    hush = gain(biquad(biquad(noise(0.13, attack=0.035, decay=0.07, seed=24), "lp", 5500), "hp", 900), 0.35)
+    return mix(sand, gain(fibre, 0.6), hush)
 
 
-def pick():          # card picked: a bright two-step "bip-bip" upwards
-    a = tone(0.07, 880, 990, "square", glide=0.02, decay=0.05)
-    b = tone(0.12, 1320, 1480, "square", glide=0.02, decay=0.09)
-    edge = biquad(noise(0.01, decay=0.004, seed=5), "hp", 4000)
-    return biquad(mix(edge, a, offset(b, 0.055)), "lp", 6000)
+def pick():          # a card picked: the parchment flicks up, snaps, and is laid down
+    crinkle = grains(0.05, 1600, band=(2600, 1.0), glen=(0.0008, 0.003), shape=fade, seed=25)
+    snap = gain(biquad(noise(0.008, attack=0.0003, decay=0.003, seed=26), "bp", 3200, 1.4), 1.6)
+    lay = offset(mix(thud(0.07, 320, 0.025, 27), gain(resonate(0.06, [(210, 0.025, 1.0)], strike=0, seed=28), 0.35)), 0.035)
+    return mix(crinkle, snap, gain(lay, 0.8))
 
 
-def unpick():        # card released: the same, downwards and softer
-    a = tone(0.07, 1320, 1250, "square", glide=0.02, decay=0.05)
-    b = tone(0.10, 880, 820, "square", glide=0.02, decay=0.08)
-    return gain(biquad(mix(a, offset(b, 0.05)), "lp", 4500), 0.8)
+def unpick():        # a card released: the parchment slides back
+    slide = grains(0.12, 1800, band=(2900, 0.8), glen=(0.0006, 0.002), shape=fade, amp=(0.2, 0.9), seed=29)
+    hush = gain(sweep(noise(0.12, attack=0.01, decay=0.08, seed=30), 3500, 1500, q=0.8), 0.6)
+    return mix(slide, hush)
 
 
-def deny():          # refused (quota full): a short rubbery "bonk"
-    body = tone(0.16, 220, 150, "tri", glide=0.08, decay=0.12)
-    buzz = gain(tone(0.12, 110, 90, "saw", glide=0.08, decay=0.07), 0.25)
-    return biquad(mix(body, buzz), "lp", 2500)
+def deny():          # refused (quota full): a dull knock on old wood, and grit falling
+    knock = resonate(0.13, [(230, 0.05, 1.0), (590, 0.03, 0.55), (1120, 0.016, 0.3)],
+                     strike=0.005, strike_band=(900, 1.0), seed=31)
+    grit = offset(grains(0.08, 900, band=(1800, 0.9), shape=fade, amp=(0.1, 0.5), seed=32), 0.02)
+    return mix(knock, gain(grit, 0.5))
 
 
-def imp_land():      # an imp lands on its tile: soft "pomf" with a tiny boing
-    thump = tone(0.16, 160, 55, "sine", glide=0.09, decay=0.12)
-    puff = gain(biquad(noise(0.12, decay=0.07, seed=7), "lp", 900), 0.5)
-    boing = gain(tone(0.14, 520, 380, "sine", glide=0.03, decay=0.1), 0.18)
-    return mix(thump, puff, offset(boing, 0.01))
+def imp_land():      # an imp lands: a soft dusty thump, then sand settling
+    body = thud(0.09, 260, 0.035, 33)
+    low = gain(resonate(0.1, [(85, 0.05, 1.0), (140, 0.03, 0.4)], strike=0, seed=34), 0.6)
+    sand = offset(grains(0.16, 1400, band=(2600, 0.8), shape=fade, amp=(0.1, 0.7), seed=35), 0.015)
+    return mix(body, low, gain(sand, 0.45))
 
 
-def build():         # a building placed: chunky thunk plus a wooden clack
-    punch = tone(0.18, 120, 50, "sine", glide=0.07, decay=0.12)
-    crunch = gain(biquad(noise(0.08, decay=0.04, seed=11), "bp", 1400, q=1.2), 1.1)
-    knock = gain(bell(0.12, 620, 0.05, partials=((1.0, 1.0), (2.1, 0.4))), 0.4)
-    pebble = gain(biquad(noise(0.03, decay=0.012, seed=12), "hp", 3500), 0.35)
-    return mix(punch, crunch, offset(knock, 0.01), offset(pebble, 0.14))
+def build():         # a building placed: heavy stone set down, a clack, rubble and a pebble
+    weight = mix(thud(0.14, 190, 0.06, 36), gain(resonate(0.15, [(68, 0.08, 1.0), (104, 0.05, 0.5)], strike=0, seed=37), 0.7))
+    clack = resonate(0.07, [(880, 0.028, 1.0), (1430, 0.018, 0.6), (2290, 0.01, 0.4)],
+                     strike=0.004, strike_band=(1800, 1.0), seed=38)
+    rubble = offset(grains(0.3, 1100, band=(2200, 0.7), glen=(0.001, 0.004), shape=fade, amp=(0.1, 0.8), seed=39), 0.02)
+    pebble = offset(resonate(0.04, [(3300, 0.008, 1.0), (5100, 0.005, 0.4)], strike=0.002, seed=40), 0.24)
+    return mix(weight, gain(clack, 0.7), gain(rubble, 0.5), gain(pebble, 0.25))
 
 
-def timer_tick():    # last seconds of a timer: dry clock tick
-    return mix(gain(biquad(noise(0.02, decay=0.006, seed=13), "bp", 2200, q=3), 1.6),
-               gain(tone(0.04, 1800, 1700, "sine", decay=0.015), 0.4))
+def timer_tick():    # last seconds of a timer: an ember popping
+    pop = resonate(0.04, [(2300, 0.006, 1.0), (3700, 0.004, 0.4)], strike=0.002, strike_band=(3000, 1.0), seed=41)
+    sizzle = grains(0.035, 1500, band=(5000, 0.8), shape=fade, amp=(0.05, 0.4), seed=42)
+    return mix(pop, gain(sizzle, 0.4))
 
 
-def timer_last():    # the final second: lower and more urgent
-    return mix(gain(biquad(noise(0.03, decay=0.01, seed=14), "bp", 1300, q=2.5), 1.4),
-               tone(0.12, 660, 640, "square", decay=0.08), offset(gain(tone(0.1, 660, 640, "square", decay=0.07), 0.6), 0.12))
+def timer_last():    # the final second: a deep double heartbeat
+    def beat(seed, g):
+        return gain(mix(thud(0.16, 140, 0.05, seed), resonate(0.18, [(55, 0.07, 1.0), (82, 0.045, 0.35)], strike=0, seed=seed + 1)), g)
+    return mix(beat(43, 1.0), offset(beat(45, 0.7), 0.2))
 
 
-def score_tick():    # a point counting up (played with rising pitch by the game)
-    return mix(tone(0.05, 1600, 2100, "square", glide=0.015, decay=0.03),
-               gain(biquad(noise(0.006, decay=0.003, seed=15), "hp", 5000), 0.5))
+def score_tick():    # a point counting up (played with rising pitch by the game): a bone clink
+    return resonate(0.06, [(2550, 0.018, 1.0), (4050, 0.011, 0.45), (6100, 0.006, 0.2)],
+                    strike=0.002, strike_band=(5000, 1.2), seed=47)
 
 
-def domain():        # a domain lit during the scoring reveal: a clean bell
-    return mix(bell(0.6, 988, 0.35), gain(biquad(noise(0.008, decay=0.004, seed=16), "hp", 5000), 0.4))
+def domain():        # a domain lit during the scoring reveal: a small struck iron bell
+    return resonate(0.9, [(660, 0.45, 1.0), (663, 0.45, 0.6), (1612, 0.3, 0.5), (2390, 0.22, 0.35),
+                          (3170, 0.16, 0.22), (4300, 0.1, 0.12)], strike=0.006, strike_band=(3500, 0.8), seed=48)
 
 
-def total():         # a player's round total: rising four-note chime
-    notes = [784, 988, 1175, 1568]
-    layers = [offset(bell(0.5, f, 0.28 if i < 3 else 0.45), i * 0.07) for i, f in enumerate(notes)]
-    return mix(*layers)
+def total():         # a player's round total: a larger, darker bell over a low thud
+    bell_ = resonate(1.3, [(330, 0.8, 1.0), (331.6, 0.8, 0.65), (818, 0.55, 0.5), (1292, 0.4, 0.33),
+                           (1975, 0.28, 0.2), (2760, 0.18, 0.1)], strike=0.008, strike_band=(2500, 0.8), seed=49)
+    return mix(bell_, gain(thud(0.2, 150, 0.08, 50), 0.6))
 
 
-def phase():         # a new phase begins: a whoosh into a bright chord stab
-    sweep = []
-    length = n(0.32)
-    base = noise(0.32, attack=0.25, decay=0.08, curve=6, seed=17)
-    # band-pass sweep: filter in chunks with a rising centre
-    chunk = n(0.02)
-    for s in range(0, length, chunk):
-        f = 400 + 3000 * (s / length) ** 1.5
-        sweep += biquad(base[s:s + chunk], "bp", f, q=1.5)
-    stab = mix(*(tone(0.35, f, shape="saw", decay=0.25) for f in (392, 494, 587)))
-    return mix(gain(sweep, 0.8), offset(gain(biquad(stab, "lp", 3000), 0.5), 0.24))
+def phase():         # a new phase begins: a rush of fire with crackles and a low rumble
+    rush = sweep(noise(0.7, attack=0.22, decay=0.3, curve=3.5, seed=51), 300, 2600, q=0.7, curve=0.6)
+    crackle = grains(0.7, 60, band=None, glen=(0.002, 0.007), shape=bump, amp=(0.4, 1.0), seed=52)
+    crackle = biquad(crackle, "hp", 1200)
+    rumble = gain(thud(0.7, 110, 0.3, 53), 0.8)
+    return mix(gain(rush, 1.2), gain(crackle, 0.5), rumble)
 
 
-def focus():         # the board dims around a selection: a soft low "whmm"
-    return mix(gain(tone(0.18, 300, 180, "sine", glide=0.12, decay=0.14), 0.7),
-               gain(biquad(noise(0.16, attack=0.03, decay=0.1, seed=18), "lp", 700), 0.5))
+def focus():         # the board dims around a selection: a low breath of air
+    return gain(sweep(noise(0.24, attack=0.04, decay=0.12, seed=54), 1300, 320, q=0.8), 1.2)
 
 
-def unfocus():       # the board comes back: the same, rising and lighter
-    return gain(mix(tone(0.14, 180, 300, "sine", glide=0.1, decay=0.1),
-                    gain(biquad(noise(0.12, attack=0.02, decay=0.08, seed=19), "lp", 900), 0.4)), 0.7)
+def unfocus():       # the board comes back: the breath, rising and lighter
+    return sweep(noise(0.16, attack=0.02, decay=0.09, seed=55), 380, 1400, q=0.8)
 
 
 RECIPES = {

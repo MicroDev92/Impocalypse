@@ -48,8 +48,15 @@ namespace UI
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 rt.sizeDelta = new Vector2(300f, 56f);
-                rt.anchoredPosition = new Vector2(0f, -335f);
+                rt.anchoredPosition = new Vector2(-100f, -335f);
                 button.onClick.AddListener(howTo.Open);
+
+                var sound = SoundButton(options, true);
+                var srt = (RectTransform)sound.transform;
+                srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
+                srt.pivot = new Vector2(0.5f, 0.5f);
+                srt.sizeDelta = new Vector2(180f, 56f);
+                srt.anchoredPosition = new Vector2(160f, -335f);
 
                 if (PlayerPrefs.GetInt(SeenKey, 0) == 0)
                 {
@@ -73,7 +80,25 @@ namespace UI
                 rt.anchoredPosition = source.anchoredPosition +
                     new Vector2(source.rect.width * (1f - px) + 14f + 64f * px, 0f);
                 button.onClick.AddListener(howTo.Open);
+
+                var sound = SoundButton(recenter, false);
+                var srt = (RectTransform)sound.transform;
+                srt.sizeDelta = new Vector2(120f, source.sizeDelta.y);
+                srt.anchoredPosition = rt.anchoredPosition + new Vector2(64f * (1f - px) + 14f + 120f * px, 0f);
             }
+        }
+
+        /// <summary>A copied button that cycles the sound volume and shows the current step.</summary>
+        private static Button SoundButton(GameObject source, bool longForm)
+        {
+            var button = CopyButton(source, "SoundButton", Audio.Sfx.VolumeLabel(longForm), longForm ? 20f : 20f);
+            var label = button.GetComponentInChildren<TMP_Text>(true);
+            button.onClick.AddListener(() =>
+            {
+                Audio.Sfx.CycleVolume();
+                if (label != null) label.text = Audio.Sfx.VolumeLabel(longForm);
+            });
+            return button;
         }
 
         private static HowToPlay Attach(Transform canvasRoot)

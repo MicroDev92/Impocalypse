@@ -51,6 +51,7 @@ namespace UI
             if (string.IsNullOrEmpty(key) || tiles == null) return;
 
             EnsureSubscribed();
+            if (_key != key && Audible(key)) Audio.Sfx.Play("focus");
             _key = key;
             _tiles = tiles;
             Apply();
@@ -61,6 +62,7 @@ namespace UI
         {
             if (_key == null) return;
 
+            if (Audible(_key)) Audio.Sfx.Play("unfocus");
             _key = null;
             _tiles = null;
             Apply();
@@ -88,6 +90,13 @@ namespace UI
                 tile.SetDimmed(lit != null && !lit.Contains(tile));
             }
         }
+
+        /// <summary>
+        /// Only foci the player asked for make a sound. The scoring reveal and the
+        /// hover preview on cards move the focus constantly and have sounds of their own.
+        /// </summary>
+        private static bool Audible(string key) =>
+            !key.StartsWith("scoring-reveal") && !key.StartsWith("claim-preview");
 
         private static void EnsureSubscribed()
         {

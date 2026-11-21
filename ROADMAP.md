@@ -361,8 +361,8 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-11-21:** steps 1-7 and 9 are done in code; 9 (how to play) is not in a
-> WebGL build yet. Next: step 8 (sound), which needs Aleksa listening.
+> **Bookmark 2026-11-21:** steps 1-7 and 9 done; step 8 (sound) has a first pass waiting
+> for Aleksa to listen. 8 and 9 are not in a WebGL build yet.
 >
 > Earlier: steps 1-6 are done in code. Steps 5-6 (event log,
 > scoring reveal) were checked in the Editor only, not in a build or a networked game;
@@ -427,7 +427,8 @@ determination all worked. Everything below is on top of a working game.
       worth ("+6", "joins two domains") and focuses the affected domain. Territory
       cards first; buildings depend on where they are placed.
 
-- [ ] **8. Sound** — pick, imp landing, build, timer warning, score ticking, plus a
+- [~] **8. Sound** (first pass 2026-11-21: 15 effects from Tools/SoundGen, volume button;
+      waiting for Aleksa to listen and give feedback) — pick, imp landing, build, timer warning, score ticking, plus a
       volume control. Decided 2026-11-14 (supersedes the AI-generator idea): arcade-style
       effects synthesised in-house, the same way the art is drawn. They must be
       crisp and satisfying - sound matters to this game, so expect several rounds of

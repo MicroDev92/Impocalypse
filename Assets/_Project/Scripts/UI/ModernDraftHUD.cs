@@ -94,8 +94,11 @@ namespace UI
             roundText.text = $"Round {round} / {maxRounds}";
         }
 
+        private GamePhase _phase;
+
         public void SetPhase(GamePhase phase)
         {
+            _phase = phase;
             if (phaseText == null) return;
             _phaseLabel = phase switch
             {
@@ -122,6 +125,12 @@ namespace UI
         private float _countdown;
         private bool _countdownActive;
         private int _lastShownSecond = -1;
+
+        private bool LocalPlayerIsDone()
+        {
+            var draft = ServiceLocator.GetService<Draft.Services.IDraftService>();
+            return _phase == GamePhase.Draft && draft != null && draft.HasSubmittedPicks;
+        }
 
         private void StartCountdown(float seconds)
         {
@@ -152,6 +161,12 @@ namespace UI
             if (second == _lastShownSecond && _countdownActive) return; // once per second
             _lastShownSecond = second;
             RefreshPhaseText();
+
+            // Audible countdown for the last five seconds - but only while the
+            // player still has a decision to make. Ticking at someone who has
+            // already submitted is just noise.
+            if (second >= 1 && second <= 5 && _countdownActive && !LocalPlayerIsDone())
+                Audio.Sfx.Play(second == 1 ? "timer_last" : "timer_tick");
         }
 
         private void RefreshPhaseText()

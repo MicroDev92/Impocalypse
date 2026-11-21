@@ -286,6 +286,8 @@ namespace Imps
                 yield return null;
             }
 
+            Audio.Sfx.Play("imp_land");
+
             t = 0f;
             while (t < settle)
             {

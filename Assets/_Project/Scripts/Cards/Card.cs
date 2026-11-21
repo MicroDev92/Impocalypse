@@ -246,6 +246,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     /// </summary>
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (!_isHovered) Audio.Sfx.Play("hover");
         _isHovered = true;
         _targetScale = _restScale * hoverScale;
         _linkedTile?.Highlight(true);
@@ -476,6 +477,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             if (_selectionListener != null && !_selectionListener.OnCardUnconfirmed(this))
                 return;
 
+            Audio.Sfx.Play("unpick");
             _isConfirmed = false;
             _isHighlighted = false;
             SetHighlight(false);
@@ -488,10 +490,12 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             // a silent click reads as a broken game.
             if (_selectionListener != null && !_selectionListener.OnCardConfirmed(this))
             {
+                Audio.Sfx.Play("deny");
                 Shake();
                 return;
             }
 
+            Audio.Sfx.Play("pick");
             _isConfirmed = true;
             _isHighlighted = false;
             SetHighlight(false);

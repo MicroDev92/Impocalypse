@@ -266,6 +266,7 @@ namespace UI
                     var tiles = domain.Tiles;
                     BoardFocus.Show(FocusKey, () => tiles);
                     SetLine(domain, null);
+                    Audio.Sfx.Play("domain");
                     yield return CountTotal(running, running + domain.Score, perStep);
                     running += domain.Score;
                 }
@@ -284,6 +285,7 @@ namespace UI
                 BoardFocus.Show(FocusKey, () => owned);
                 SetLine(null, "This round");
                 SetTotal(running);
+                Audio.Sfx.Play("total");
                 yield return new WaitForSeconds(steps > 0 ? 0.8f : SecondsPerPlayer - 0.8f);
 
                 if (finalRound)
@@ -378,9 +380,17 @@ namespace UI
         private IEnumerator CountTotal(int from, int to, float seconds)
         {
             float count = Mathf.Min(0.5f, seconds * 0.6f);
+            int shown = from;
             for (float t = 0f; t < count; t += Time.deltaTime)
             {
-                SetTotal(Mathf.RoundToInt(Mathf.Lerp(from, to, t / count)));
+                int value = Mathf.RoundToInt(Mathf.Lerp(from, to, t / count));
+                if (value != shown)
+                {
+                    // Each new number ticks, a little higher as the total climbs.
+                    Audio.Sfx.Play("score_tick", 1f + Mathf.Min(0.6f, value * 0.02f));
+                    shown = value;
+                }
+                SetTotal(value);
                 yield return null;
             }
             SetTotal(to);

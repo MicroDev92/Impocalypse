@@ -361,8 +361,8 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-11-15 (latest):** steps 1-7 are done in code; 5-7 are not in a WebGL
-> build yet. Next: WebGL build, then step 8 (sound).
+> **Bookmark 2026-11-21:** steps 1-7 and 9 are done in code; 9 (how to play) is not in a
+> WebGL build yet. Next: step 8 (sound), which needs Aleksa listening.
 >
 > Earlier: steps 1-6 are done in code. Steps 5-6 (event log,
 > scoring reveal) were checked in the Editor only, not in a build or a networked game;
@@ -434,7 +434,7 @@ determination all worked. Everything below is on top of a working game.
       tuning by ear with Aleksa, since the synthesis cannot be judged without
       listening. AI-generated sounds stay an option if these fall short.
 
-- [ ] **9. How to play** — one screen: domains, strength x wealth, pacts.
+- [x] **9. How to play** — one screen: domains, strength x wealth, pacts.
 
 - [ ] **Cleanup, alongside any step**
   - ~~Drop the lair~~ — done with step 4.

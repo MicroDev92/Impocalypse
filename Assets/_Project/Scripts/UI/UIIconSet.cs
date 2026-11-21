@@ -42,6 +42,10 @@ namespace UI
         [Header("Chrome")]
         [Tooltip("9-sliced recess used behind rows built in code (player cards).")]
         public Sprite panelInset;
+        [Tooltip("The main 9-sliced panel frame (sidebars, dialogs).")]
+        public Sprite panelFrame;
+        [Tooltip("The 9-sliced button background.")]
+        public Sprite button;
         [Tooltip("White pill, 9-sliced, tinted in code: the body of a tappable stat chip.")]
         public Sprite chip;
         [Tooltip("Outline of the same pill, shown around the chip that is the active board focus.")]

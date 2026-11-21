@@ -223,6 +223,8 @@ public static class LeftSidebarRestyle
         set.treasure = Icon("treasure");
         set.displayFont = display;
         set.panelInset = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Panels/panel_inset.png");
+        set.panelFrame = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Panels/panel_bg.png");
+        set.button = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Panels/button_bg.png");
         set.chip = Chrome("chip", 31);
         set.chipRing = Chrome("chip_ring", 31);
         set.portraitRing = Chrome("portrait_ring", 0);

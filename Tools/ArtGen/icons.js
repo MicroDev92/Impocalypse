@@ -218,6 +218,36 @@ const ICONS = {
   },
 };
 
+// ---------- sound: a speaker plus separate layers, so the game can show and
+// animate each wave on its own. All five share one frame: stacked, they line up.
+const SPK = { cx: 118, cy: 128 };
+function arc(ctx, r, color, w = 24, a = 0.95) {
+  [[INK, w + OUT * 2], [color, w]].forEach(([c, lw]) => {
+    ctx.beginPath();
+    ctx.arc(SPK.cx, SPK.cy, r, -a, a);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = c;
+    ctx.stroke();
+  });
+}
+Object.assign(ICONS, {
+  speaker(ctx) {
+    ink(ctx, rrect(22, 92, 52, 72, 10), IC.stone);
+    ink(ctx, poly([[66, 98], [124, 46], [124, 210], [66, 158]]), IC.stoneHi);
+    line(ctx, [[108, 80], [108, 176]], IC.stoneLo, 10);
+  },
+  speaker_wave1(ctx) { arc(ctx, 42, IC.bone); },
+  speaker_wave2(ctx) { arc(ctx, 78, IC.bone); },
+  speaker_wave3(ctx) { arc(ctx, 114, IC.bone); },
+  speaker_mute(ctx) {
+    line(ctx, [[160, 92], [228, 164]], INK, 26 + OUT * 2);
+    line(ctx, [[228, 92], [160, 164]], INK, 26 + OUT * 2);
+    line(ctx, [[160, 92], [228, 164]], IC.wax, 26);
+    line(ctx, [[228, 92], [160, 164]], IC.wax, 26);
+  },
+});
+
 function renderIcon(name) {
   const c = newCanvas(IS);
   ICONS[name](c.getContext('2d'));

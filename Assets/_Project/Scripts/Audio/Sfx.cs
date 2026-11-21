@@ -223,6 +223,7 @@ namespace Audio
                 var button = _hits[0].gameObject.GetComponentInParent<Button>();
                 if (button == null || !button.IsInteractable()) return;
                 if (button.GetComponent<Card>() != null) return;
+                if (button.GetComponent<SoundToggle>() != null) return;   // clicks at the new volume itself
 
                 Sfx.Play("click");
             }

@@ -221,6 +221,11 @@ public static class LeftSidebarRestyle
         set.domain = Icon("domain");
         set.pact = Icon("pact");
         set.treasure = Icon("treasure");
+        set.speaker = Icon("speaker");
+        set.speakerWave1 = Icon("speaker_wave1");
+        set.speakerWave2 = Icon("speaker_wave2");
+        set.speakerWave3 = Icon("speaker_wave3");
+        set.speakerMute = Icon("speaker_mute");
         set.displayFont = display;
         set.panelInset = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Panels/panel_inset.png");
         set.panelFrame = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Panels/panel_bg.png");

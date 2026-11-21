@@ -39,6 +39,14 @@ namespace UI
         public Sprite pact;
         public Sprite treasure;
 
+        [Header("Sound")]
+        [Tooltip("Speaker body; the waves and the mute cross are separate layers drawn in the same frame.")]
+        public Sprite speaker;
+        public Sprite speakerWave1;
+        public Sprite speakerWave2;
+        public Sprite speakerWave3;
+        public Sprite speakerMute;
+
         [Header("Chrome")]
         [Tooltip("9-sliced recess used behind rows built in code (player cards).")]
         public Sprite panelInset;

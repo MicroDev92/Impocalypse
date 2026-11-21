@@ -43,7 +43,10 @@ namespace UI
             if (options != null)
             {
                 var howTo = Attach(options.transform.root);
-                var button = CopyButton(options, "HowToPlayButton", "HOW TO PLAY", 22f);
+                // Styled after Create Game, not Options: Options is deliberately
+                // disabled, and a copy of it came out greyed out and untappable.
+                var style = GameObject.Find("CreateGameButton") ?? options;
+                var button = CopyButton(style, "HowToPlayButton", "HOW TO PLAY", 22f);
                 var rt = (RectTransform)button.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
@@ -97,6 +100,7 @@ namespace UI
 
             var button = copy.GetComponent<Button>();
             button.onClick = new Button.ButtonClickedEvent();
+            button.interactable = true;   // never inherit a disabled state from the source
 
             var text = copy.GetComponentInChildren<TMP_Text>(true);
             if (text != null)

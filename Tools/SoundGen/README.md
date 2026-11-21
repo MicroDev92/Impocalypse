@@ -29,10 +29,11 @@ playing a game, select it in the Project window and press play in the Inspector.
 
 ## Versions
 
-- **v1** (first pass): pitched oscillators. Feedback: "too synth-like".
-- **v2** (2026-11-21): textures only - grains (sand, paper fibre, rubble, crackle),
-  struck resonators (bone, wood, stone, iron) and filter sweeps (air, fire). The
-  card hover is parchment sliding over sand, as asked.
+- **v1** (current): pitched oscillators with noise transients.
+- **v2** (2026-11-21, commit 7279e79): textures only - grains, struck resonators
+  and filter sweeps; card hover as parchment over sand. Tried after "too
+  synth-like" feedback, then rolled back: Aleksa preferred v1. Still in git
+  history if any single sound from it is wanted back.
 
 ## Tuning
 

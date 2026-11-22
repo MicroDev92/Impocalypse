@@ -43,3 +43,9 @@ playing a game, select it in the Project window and press play in the Inspector.
   (a click or noise burst for the attack, a pitched body, sometimes a ring) with
   a comment saying what it is for.
 - Every file is normalised to the same peak; the game sets the real loudness.
+- Every file is padded with silence to at least 0.2 s (`MIN_SECONDS`). Web builds
+  re-encode clips to AAC, and a clip shorter than the encoder's ~48 ms priming
+  delay cannot be decoded by iOS Safari: "EncodingError: Decoding failed", which
+  stops the whole game. The 30 ms hover did exactly that on the first card tap
+  (2026-11-22). Never remove the padding to make a sound "shorter" - shorten the
+  sound inside the file instead.

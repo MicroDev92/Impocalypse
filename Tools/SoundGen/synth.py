@@ -29,6 +29,7 @@ import wave
 RATE = 44100
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Resources", "Sfx")
 TAU = 2 * math.pi
+MIN_SECONDS = 0.2   # every file is at least this long; see finish()
 
 
 # ---------------------------------------------------------------- building blocks
@@ -145,6 +146,15 @@ def finish(layer, peak=0.89, fade_in=0.0015, fade_out=0.012):
         layer[i] *= i / fi
     for i in range(min(fo, len(layer))):
         layer[-1 - i] *= i / fo
+    # Pad with silence to a minimum length. Web builds re-encode every clip to AAC,
+    # whose encoder adds ~2112 samples (~48 ms) of priming; a clip shorter than that
+    # encodes to a file with no real audio frames, which iOS Safari refuses to decode
+    # ("EncodingError: Decoding failed") - and that error stops the whole game. The
+    # 30 ms hover crashed the first card tap on an iPhone (2026-11-22). Trailing
+    # silence changes nothing audible.
+    minimum = n(MIN_SECONDS)
+    if len(layer) < minimum:
+        layer = layer + [0.0] * (minimum - len(layer))
     return layer
 
 

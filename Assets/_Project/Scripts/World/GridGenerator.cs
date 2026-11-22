@@ -92,6 +92,46 @@ public class GridGenerator : MonoBehaviour, IGridService
             assigned += _terrainQuota[i];
         }
         _terrainQuota[0] += playable - assigned; // rounding remainder goes to Ashlands
+
+        SplitResources();
+    }
+
+    [Header("Resource split")]
+    [Tooltip("The three resource terrains (Styx, Grove, Field) always share the same total, but each game splits it differently. The split starts even and this many single tiles are moved at random from one resource to another: 0 = the old fixed 16/16/16; 16 = typically about 13/16/19, now and then as lopsided as 11/15/22.")]
+    [Range(0, 40)] public int resourceShuffleMoves = 16;
+    [Tooltip("No resource terrain ever drops below this many tiles.")]
+    [Range(4, 16)] public int minTilesPerResource = 10;
+
+    /// <summary>
+    /// Re-deals the resource terrains' shared total into a new split, e.g. 13/16/19
+    /// instead of 16/16/16, so a resource can be scarce in one game and plentiful
+    /// in the next. Moving single tiles from an even start keeps most games close to
+    /// even and makes lopsided boards rare, rather than equally likely.
+    /// Uses the seeded random stream, so every client gets the same split.
+    /// Ashlands and Peaks keep their fixed counts: Peaks decide where Strength-3
+    /// citadels can go, which is a different balance question.
+    /// </summary>
+    private void SplitResources()
+    {
+        int[] resources =
+        {
+            System.Array.IndexOf(TerrainTypes, TileData.TileType.Water),
+            System.Array.IndexOf(TerrainTypes, TileData.TileType.Wood),
+            System.Array.IndexOf(TerrainTypes, TileData.TileType.Carrot),
+        };
+        int water = resources[0], wood = resources[1], carrot = resources[2];
+
+        for (int move = 0; move < resourceShuffleMoves; move++)
+        {
+            int i = Random.Range(0, 3);
+            int from = resources[i];
+            int to = resources[(i + 1 + Random.Range(0, 2)) % 3];   // always a different one
+            if (_terrainQuota[from] <= minTilesPerResource) continue;
+            _terrainQuota[from]--;
+            _terrainQuota[to]++;
+        }
+
+        Debug.Log($"[GridGenerator] Resource split: Styx {_terrainQuota[water]} / Grove {_terrainQuota[wood]} / Field {_terrainQuota[carrot]}");
     }
     
     // Private collections for optimized lookups

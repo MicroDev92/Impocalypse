@@ -70,8 +70,11 @@ namespace Cards
             foreach (int amount in new[] { 2, 2, 3, 3, 4, 5 })
                 deck.Add(CardData.Parchment(ParchmentRule.Treasure, amount));
 
-            // Common resources. 16 tiles of each terrain exist, so a player typically
-            // finishes with a handful of each; amount 3 is the top end at ~12 points.
+            // Common resources. The three resource terrains share 48 tiles, split
+            // differently each game (typically about 13/16/19 - see GridGenerator
+            // SplitResources), so a player typically finishes with a handful of each;
+            // amount 3 is the top end at ~12 points. On a board where that resource
+            // is scarce the same pact is worth less - reading the board is the skill.
             foreach (var common in new[] { ResourceType.Wood, ResourceType.Carrot, ResourceType.Fish })
                 foreach (int amount in new[] { 1, 1, 2, 2, 3 })
                     deck.Add(CardData.Parchment(ParchmentRule.PerResource, amount, common));

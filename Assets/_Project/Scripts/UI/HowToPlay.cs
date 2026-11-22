@@ -175,6 +175,8 @@ namespace UI
                      "Place the citadels, farms and other buildings you drafted on tiles you own.", leftX, y, colW);
             y = Step(panel, icons != null ? icons.infamy : null, "3  SCORE",
                      "Every domain scores. Watch the totals add up, then the next round begins.", leftX, y, colW);
+            y = Step(panel, icons != null ? icons.blight : null, "BLIGHT",
+                     "Played while building on a 2x2 block: those tiles produce nothing this round. You pay half of what the worst-hit rival loses.", leftX, y, colW);
 
             // ---- right column: scoring ----
             float rightX = 620f;

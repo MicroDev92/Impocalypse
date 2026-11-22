@@ -60,7 +60,10 @@ public class TileClickInspector : MonoBehaviour
 
         // A tap off the board, or on a tile the current board focus has dimmed,
         // means "stop showing me that" - it ends the focus instead of inspecting.
-        if (UI.BoardFocus.HasFocus && (tile == null || tile.IsDimmed))
+        // Except the Blight preview: there a tap elsewhere moves the block, and
+        // ConstructionUIHandler re-aims it - clearing it here would race that.
+        bool blightPreview = UI.BoardFocus.IsActive(Construction.ConstructionUIHandler.BlightFocusKey);
+        if (UI.BoardFocus.HasFocus && !blightPreview && (tile == null || tile.IsDimmed))
         {
             UI.BoardFocus.Clear();
             return;

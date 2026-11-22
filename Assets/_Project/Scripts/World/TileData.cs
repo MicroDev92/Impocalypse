@@ -237,6 +237,62 @@ public class TileData : MonoBehaviour
         _dimOverlay.enabled = on;
     }
 
+    private SpriteRenderer _blightOverlay;
+
+    /// <summary>True while a Blight lies on this tile (see Scoring.BlightBoard).</summary>
+    public bool IsBlighted => _blightOverlay != null && _blightOverlay.enabled;
+
+    /// <summary>
+    /// Shows or lifts the blight marker: a dark, slowly pulsing pall tinted with the
+    /// caster's colour. The shared look every imp's blight keeps; the per-imp themes
+    /// (scorch, slumber, static, decree) are drawn on top of it later.
+    /// </summary>
+    public void SetBlighted(bool on, Color casterTint)
+    {
+        if (_blightOverlay == null)
+        {
+            if (!on) return;
+            _blightOverlay = CreateTileOverlay("Blight", GetUnitWhiteSprite(), 6);   // above highlight, below imps
+            _blightOverlay.gameObject.AddComponent<BlightMarker>();
+            _blightIcon = CreateBlightIcon();
+        }
+        if (on)
+        {
+            var dark = new Color(0.06f, 0.01f, 0.05f);
+            var c = Color.Lerp(dark, casterTint, 0.2f);
+            _blightOverlay.color = new Color(c.r, c.g, c.b, 0.6f);
+        }
+        _blightOverlay.enabled = on;
+        if (_blightIcon != null) _blightIcon.enabled = on;
+    }
+
+    private SpriteRenderer _blightIcon;
+
+    /// <summary>The wilted sprout in the tile's top-right corner: blight at a glance, clear of the imp in the middle.</summary>
+    private SpriteRenderer CreateBlightIcon()
+    {
+        var icons = UI.UIIconSet.Instance;
+        var bg = backgroundRenderer != null ? backgroundRenderer : GetComponent<SpriteRenderer>();
+        if (icons == null || icons.blight == null || bg == null || bg.sprite == null) return null;
+
+        var go = new GameObject("BlightIcon");
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = icons.blight;
+        sr.sortingOrder = 7;
+
+        // In world space: terrain tiles are turned by random quarter turns, and the
+        // icon must sit upright in the same corner of every tile.
+        var cell = bg.bounds.size;
+        var art = icons.blight.bounds.size;
+        float parent = Mathf.Max(Mathf.Abs(transform.lossyScale.x), 0.0001f);
+        float k = 0.5f * cell.x / Mathf.Max(art.x, 0.0001f) / parent;
+        go.transform.rotation = Quaternion.identity;
+        go.transform.localScale = new Vector3(k, k, 1f);
+        go.transform.position = bg.bounds.center + new Vector3(cell.x * 0.25f, cell.y * 0.25f, 0f);
+        return sr;
+    }
+
     private void CreateHighlightOverlay()
     {
         var go = new GameObject("Highlight");
@@ -316,6 +372,8 @@ public class TileData : MonoBehaviour
 
         if (_highlightOverlay != null) _highlightOverlay.enabled = false;
         if (_dimOverlay != null) _dimOverlay.enabled = false;
+        if (_blightOverlay != null) _blightOverlay.enabled = false;
+        if (_blightIcon != null) _blightIcon.enabled = false;
         if (_ownerWash != null) _ownerWash.enabled = false;
 
         var sr = backgroundRenderer != null ? backgroundRenderer : GetComponent<SpriteRenderer>();

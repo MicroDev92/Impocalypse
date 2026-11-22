@@ -8,7 +8,8 @@ namespace Cards
         Camp,
         SkyTower,
         Provisions,
-        Parchment
+        Parchment,
+        Blight
     }
 
     public enum CityStrength
@@ -139,6 +140,14 @@ namespace Cards
                                 FarmKind.None, ResourceType.None, TileData.TileType.Grass, uid);
         }
 
+        /// <summary>Blight: played in the build phase on a 2x2 block; those tiles produce nothing at this round's scoring (see Scoring.BlightBoard).</summary>
+        public static CardData Blight()
+        {
+            int uid = _nextUniqueId++;
+            return new CardData($"B:#{uid}", CardType.Blight, null, CityStrength.None,
+                                FarmKind.None, ResourceType.None, TileData.TileType.Grass, uid);
+        }
+
         /// <summary>
         /// Parchment: a secret end-game scoring card. Treasure = flat Amount; the Mission
         /// rules score conditionally against the final board (see ParchmentRule).
@@ -160,6 +169,10 @@ namespace Cards
         public bool IsCamp => Type == CardType.Camp;
         public bool IsSkyTower => Type == CardType.SkyTower;
         public bool IsProvisions => Type == CardType.Provisions;
+        public bool IsBlight => Type == CardType.Blight;
+
+        /// <summary>Cards kept in the construction stock and played in the build phase.</summary>
+        public bool IsBuildable => IsCity || IsFarm || IsCamp || IsSkyTower || IsBlight;
 
         // ---- Serialization (network-safe strings) ----
 
@@ -187,6 +200,8 @@ namespace Cards
                     return $"S:#{UniqueId}";
                 case CardType.Provisions:
                     return $"V:#{UniqueId}";
+                case CardType.Blight:
+                    return $"B:#{UniqueId}";
             }
             return Id;
         }
@@ -245,6 +260,13 @@ namespace Cards
                 {
                     SplitUid(rest, out _, out int uid);
                     return new CardData($"V:#{uid}", CardType.Provisions, null, CityStrength.None,
+                                        FarmKind.None, ResourceType.None, TileData.TileType.Grass, uid);
+                }
+
+                case "B":
+                {
+                    SplitUid(rest, out _, out int uid);
+                    return new CardData($"B:#{uid}", CardType.Blight, null, CityStrength.None,
                                         FarmKind.None, ResourceType.None, TileData.TileType.Grass, uid);
                 }
 

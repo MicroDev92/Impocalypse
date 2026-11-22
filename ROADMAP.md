@@ -361,6 +361,11 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
+> **Bookmark 2026-11-22:** step 11 (Blight) is in, first pass: rules, placement with a
+> price preview, scoring, reveal step, shared marker. Checked in the Editor against a fake
+> second player only - not yet in a WebGL build or a real networked game. Per-imp themes,
+> blight sounds and the final-round question are still open (see step 11).
+>
 > **Bookmark 2026-11-21:** steps 1-7 and 9 done; step 8 (sound) has a first pass waiting
 > for Aleksa to listen. 8 and 9 are not in a WebGL build yet.
 >
@@ -465,7 +470,8 @@ determination all worked. Everything below is on top of a working game.
     given in conversation); Claude imports and wires the files. Do after step 8,
     so the sound plumbing already exists.
 
-- [ ] **11. Blight - the "take-that" card** (rules drafted 2026-11-14; Aleksa chose
+- [~] **11. Blight - the "take-that" card** (first pass in code 2026-11-22, see "Built"
+      below; rules drafted 2026-11-14; Aleksa chose
       "a brief setback", not a lasting scar). Original idea: lose 10 infamy at game
       end to deny opponents a resource in a 2x2 or 3x3 area. Draft ruleset v1:
   1. Blight is drafted like any other card and kept until played. It may be held
@@ -512,6 +518,29 @@ determination all worked. Everything below is on top of a working game.
   - Needs: board focus (step 1) to show the block while placing, a blight marker,
     one line in the info panel, and score data from four-player games to tune.
     So: after steps 0-9, before solo.
+  - Built 2026-11-22 (Scoring/BlightBoard.cs holds the rules):
+    - Card: CardType.Blight, serialised "B:#uid"; 2 copies (2-3 players) or 3 (4).
+      It goes into the building stock like a citadel, so it carries over to later
+      rounds until played.
+    - Placing: pick the card, tap a tile. The 2x2 block with that tile at its
+      top-left lights up (shifted back onto the board at the edges), the tiles it
+      would really hit glow, and the info line says who loses how much and your
+      price. Tap inside the block to cast, anywhere else to move it.
+    - Shielded tiles inside a block are spared rather than making the block
+      illegal; at least one tile must be hittable. (Interpretation of rule 6.)
+    - Scoring: blighted tiles add nothing to Wealth (FiefCalculator); the price is
+      taken off the round score and shown as its own step in the scoring reveal.
+      Pacts count the board as it is, so they ignore blight. Blights lift once
+      the round's scoring ends; on the last round they stay on the board.
+    - Network: the master's broadcast lists the exact tiles hit, so every client
+      ends up with the same blights and the same scores.
+    - Look: a dark pall tinted with the caster's colour that slowly breathes, plus
+      a wilted-sprout icon in the tile corner (the shared element). The per-imp
+      themes above are still to do, and so are blight sounds (placeholder: a low
+      "deny" knock).
+    - Final round: playable at normal price for now; decide after play data.
+    - Not tested yet: a real networked game, and two players blighting
+      overlapping blocks in the same build phase (the master's result wins).
 
 - [ ] **12. Pact review** (Aleksa, 2026-11-14) - go over the 37 pacts and decide which
       make sense, which to revise, and whether there are too many. Today: flat

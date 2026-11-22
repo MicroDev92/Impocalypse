@@ -343,6 +343,8 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
                 label.text = GameLexicon.SkyTowerName;
             else if (data.IsProvisions)
                 label.text = "Provisions";
+            else if (data.IsBlight)
+                label.text = GameLexicon.BlightName;
             else if (data.IsParchment)
                 label.text = ParchmentCardLabel(data);
             else

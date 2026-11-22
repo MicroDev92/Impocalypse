@@ -11,7 +11,7 @@ namespace Cards
     /// </summary>
     public static class DeckBuilder
     {
-        public static List<CardData> BuildDeck(IGridService gridService)
+        public static List<CardData> BuildDeck(IGridService gridService, int playerCount = 4)
         {
             var deck = new List<CardData>();
 
@@ -95,9 +95,15 @@ namespace Cards
             foreach (int amount in new[] { 2, 2, 3 })
                 deck.Add(CardData.Parchment(ParchmentRule.PerCity, amount));
 
+            // Blight, the take-that card: 2 copies for two or three players, 3 for
+            // four. Hands are derived from the deck, but two or three more cards
+            // change no hand size (it floors to a multiple of the picks per round).
+            int blights = playerCount >= 4 ? 3 : 2;
+            for (int i = 0; i < blights; i++) deck.Add(CardData.Blight());
+
             Shuffle(deck);
 
-            Debug.Log($"[DeckBuilder] Built deck: {coords.Length} territory + 21 city + 18 farm + 6 camp + 3 skytower + 3 provisions + 37 parchment = {deck.Count} total");
+            Debug.Log($"[DeckBuilder] Built deck: {coords.Length} territory + 21 city + 18 farm + 6 camp + 3 skytower + 3 provisions + 37 parchment + {blights} blight = {deck.Count} total");
             return deck;
         }
 

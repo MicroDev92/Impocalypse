@@ -42,6 +42,9 @@ namespace Construction
 
         private CardData _selectedCityCard;
         private string _pendingSkyCoord; // first endpoint of a sky tower (two-click placement)
+        private List<TileData> _blightBlock; // the previewed block (Blight: tap to preview, tap it again to cast)
+        private TileData _blightAnchor;
+        public const string BlightFocusKey = "blight-preview";
         private readonly List<GameObject> _cityCardButtons = new();
         private readonly List<TileData> _highlightedTiles = new();
         private bool _isActive;
@@ -113,6 +116,7 @@ namespace Construction
             _isActive = false;
             _selectedCityCard = null;
             _pendingSkyCoord = null;
+            ClearBlightPreview();
             ClearCityCardButtons();
             ClearHighlights();
             SetChildrenActive(false);
@@ -159,6 +163,7 @@ namespace Construction
             if (c.IsCity) return $"C{(int)c.Strength}";
             if (c.IsCamp) return $"K{c.Amount}";      // priorities are distinct on purpose
             if (c.IsSkyTower) return "S";
+            if (c.IsBlight) return "B";
             if (c.IsFarm)
             {
                 return c.Farm switch
@@ -178,7 +183,8 @@ namespace Construction
                 return c.Farm switch { FarmKind.Common => 1, FarmKind.Special => 2, _ => 3 };
             if (c.IsCamp) return 4;
             if (c.IsSkyTower) return 5;
-            return 6;
+            if (c.IsBlight) return 6;
+            return 7;
         }
 
         private void CreateCityCardButton(CardData card, int stackCount = 1)
@@ -301,6 +307,7 @@ namespace Construction
         {
             _selectedCityCard = card;
             _pendingSkyCoord = null;
+            ClearBlightPreview();
 
             // Reset all button colors
             foreach (var btn in _cityCardButtons)
@@ -316,7 +323,9 @@ namespace Construction
             if (selectedImg != null) selectedImg.color = new Color(1f, 0.82f, 0.55f, 1f);
 
             if (instructionText != null)
-                instructionText.text = $"Selected {BuildingLabel(card)}. Click a highlighted tile to place.";
+                instructionText.text = card.IsBlight
+                    ? "Blight: tap a tile to see the 2x2 block it would hit and what it costs. Tap the block again to cast it."
+                    : $"Selected {BuildingLabel(card)}. Click a highlighted tile to place.";
 
             HighlightValidTiles(card);
         }
@@ -328,9 +337,13 @@ namespace Construction
             int localPlayer = _networkService?.LocalPlayerId ?? -1;
             if (localPlayer < 0) return;
 
+            // Nearly every tile can take a Blight, so lighting them all says nothing.
+            // The preview lights the block instead (PreviewBlight).
+            if (card.IsBlight) return;
+
             // Camps target EMPTY tiles; everything else targets your own tiles.
             IEnumerable<TileData> candidates;
-            if (card.IsCamp)
+            if (card.IsCamp || card.IsBlight)
             {
                 var coords = _gridService?.GetAllPlayableCoords();
                 if (coords == null) return;
@@ -361,6 +374,7 @@ namespace Construction
             if (card.IsCity) return tile.CanPlaceCity(card.Strength);
             if (card.IsCamp) return !tile.IsOwned;
             if (card.IsSkyTower) return tile.CanPlaceSkyTower();
+            if (card.IsBlight) return Scoring.BlightBoard.CanBlight(tile, ServiceLocator.GetService<IGridService>());
             if (card.IsFarm)
             {
                 if (card.Farm == FarmKind.Special) return tile.CanPlaceSpecialFarm(card.AllowedTerrain);
@@ -381,6 +395,7 @@ namespace Construction
             if (card.IsCity) return $"Str {(int)card.Strength}";
             if (card.IsCamp) return $"Camp #{card.Amount}";
             if (card.IsSkyTower) return GameLexicon.SkyTowerName;
+            if (card.IsBlight) return GameLexicon.BlightName;
             if (card.IsFarm)
             {
                 return card.Farm switch
@@ -411,6 +426,7 @@ namespace Construction
             if (card.IsCity) return $"{GameLexicon.CityName} Str {(int)card.Strength}";
             if (card.IsCamp) return $"{GameLexicon.CampName} #{card.Amount} (claim empty tile)";
             if (card.IsSkyTower) return $"{GameLexicon.SkyTowerName} (link 2 domains)";
+            if (card.IsBlight) return $"{GameLexicon.BlightName} (2x2 block)";
             if (card.IsFarm)
             {
                 return card.Farm switch
@@ -497,6 +513,27 @@ namespace Construction
             int localPlayer = _networkService?.LocalPlayerId ?? -1;
             if (localPlayer < 0) return;
 
+            // Blight takes two taps: the first shows the block and its price, a tap
+            // inside that block casts it, a tap anywhere else moves the preview.
+            if (_selectedCityCard.IsBlight)
+            {
+                if (_blightBlock == null || !_blightBlock.Contains(tile))
+                {
+                    PreviewBlight(tile, localPlayer);
+                    return;
+                }
+                if (!_constructionService.TryPlaceBlight(localPlayer, _selectedCityCard, _blightAnchor.coord))
+                {
+                    if (instructionText != null) instructionText.text = "Nothing in that block can be blighted. Tap another tile.";
+                    return;
+                }
+                ClearBlightPreview();
+                _selectedCityCard = null;
+                ClearHighlights();
+                AfterPlacement(localPlayer, "Blighted! Those tiles produce nothing at this round's scoring.");
+                return;
+            }
+
             // Sky towers take two clicks: first endpoint, then the second.
             if (_selectedCityCard.IsSkyTower && _pendingSkyCoord == null)
             {
@@ -528,25 +565,86 @@ namespace Construction
 
                 _selectedCityCard = null;
                 ClearHighlights();
-
-                var remaining = _constructionService.GetAvailableCityCards(localPlayer);
-                BuildButtons(remaining);
-
-                if (remaining.Count > 0)
-                {
-                    if (instructionText != null)
-                        instructionText.text = "Placed! Select another card or click Done.";
-                }
-                else
-                {
-                    if (instructionText != null)
-                        instructionText.text = "Everything built!";
-                }
+                AfterPlacement(localPlayer, "Placed!");
             }
             else
             {
                 Debug.Log($"[ConstructionUI] Cannot place city at {tile.coord}");
             }
+        }
+
+        private void AfterPlacement(int localPlayer, string message)
+        {
+            var remaining = _constructionService.GetAvailableCityCards(localPlayer);
+            BuildButtons(remaining);
+            if (instructionText != null)
+                instructionText.text = remaining.Count > 0
+                    ? $"{message} Select another card or click Done."
+                    : $"{message} Everything built!";
+        }
+
+        // ==========================================
+        // BLIGHT PREVIEW
+        // ==========================================
+
+        /// <summary>
+        /// Lights up the block a Blight would hit from <paramref name="tapped"/> and
+        /// spells out what it would do: who loses how much, and the caster's price.
+        /// The rules say the price must be visible while placing.
+        /// </summary>
+        private void PreviewBlight(TileData tapped, int localPlayer)
+        {
+            var block = Scoring.BlightBoard.BlockAt(tapped, _gridService, out var anchor);
+            var targets = Scoring.BlightBoard.Targets(block, _gridService);
+            if (anchor == null || block.Count == 0) return;
+
+            _blightBlock = block;
+            _blightAnchor = anchor;
+            var lit = block;
+            UI.BoardFocus.Show(BlightFocusKey, () => lit);
+
+            // Within the lit block, the tiles that would really be hit glow; shielded ones don't.
+            ClearHighlights();
+            foreach (var t in targets)
+            {
+                t.Highlight(true);
+                _highlightedTiles.Add(t);
+            }
+
+            if (instructionText == null) return;
+            if (targets.Count == 0)
+            {
+                instructionText.text = "Every tile in that block is shielded (a citadel protects its own tile and its neighbours) or already blighted. Tap another tile.";
+                return;
+            }
+
+            var players = _networkService?.GetPlayerIds()?.ToList() ?? new List<int> { localPlayer };
+            var (losses, price) = Scoring.BlightBoard.Preview(localPlayer, targets, _gridService, players);
+
+            var parts = new List<string>();
+            foreach (var kv in losses.OrderByDescending(kv => kv.Value))
+                parts.Add(kv.Key == localPlayer ? $"you -{kv.Value}" : $"{PlayerName(kv.Key)} -{kv.Value}");
+
+            string effect = parts.Count > 0
+                ? $"Hits {string.Join(", ", parts)} this round."
+                : "Costs nobody anything right now.";
+            int shielded = block.Count - targets.Count;
+            string spared = shielded > 0 ? $" {shielded} tile{(shielded == 1 ? " is" : "s are")} shielded." : "";
+            instructionText.text = $"{effect}{spared} Your price at scoring: -{price}. Tap the lit block again to cast.";
+        }
+
+        private void ClearBlightPreview()
+        {
+            if (_blightBlock != null) ClearHighlights();
+            _blightBlock = null;
+            _blightAnchor = null;
+            if (UI.BoardFocus.IsActive(BlightFocusKey)) UI.BoardFocus.Clear();
+        }
+
+        private static string PlayerName(int actor)
+        {
+            var player = ServiceLocator.GetService<Players.IPlayerService>()?.GetPlayer(actor);
+            return player != null && !string.IsNullOrEmpty(player.Nickname) ? player.Nickname : $"Player {actor}";
         }
 
         private void OnDoneClicked()
@@ -560,6 +658,8 @@ namespace Construction
             if (doneButton != null) doneButton.interactable = false;
             if (instructionText != null) instructionText.text = "Waiting for other players...";
 
+            _selectedCityCard = null;
+            ClearBlightPreview();
             ClearHighlights();
         }
 

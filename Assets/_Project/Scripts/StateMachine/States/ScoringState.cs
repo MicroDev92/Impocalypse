@@ -55,7 +55,8 @@ namespace StateMachine.States
 
             bool finalRound = round >= maxRounds;
             int playerCount = ServiceLocator.GetService<INetworkService>()?.GetPlayerIds()?.Count ?? 1;
-            _displayTime = UI.ScoringReveal.DurationFor(playerCount, finalRound);
+            _displayTime = UI.ScoringReveal.DurationFor(playerCount, finalRound)
+                           + BlightBoard.LastPrices.Count * UI.ScoringReveal.BlightSeconds;
             UI.ScoringReveal.Begin(finalRound);
 
             _eventBus?.Publish(new UpdateHUDEvent(round, GamePhase.Scoring, status));
@@ -127,6 +128,20 @@ namespace StateMachine.States
                 }
             }
 
+            // Blight: domain scores above already leave out blighted tiles' resources;
+            // here each caster pays the price - half the hardest-hit opponent's loss.
+            var grid = ServiceLocator.GetService<IGridService>();
+            if (grid != null)
+            {
+                var ids = ServiceLocator.GetService<INetworkService>()?.GetPlayerIds()?.ToList()
+                          ?? _playerScores.Keys.ToList();
+                foreach (var price in BlightBoard.SettlePrices(grid, ids))
+                {
+                    _playerScores[price.Key] = (_playerScores.TryGetValue(price.Key, out int s) ? s : 0) - price.Value;
+                    Debug.Log($"[ScoringState] Player {price.Key} pays {price.Value} for Blight");
+                }
+            }
+
             // Add round scores to cumulative
             _gameManager?.AddRoundScores(_playerScores);
 
@@ -141,6 +156,7 @@ namespace StateMachine.States
             if (_gameManager != null && _gameManager.CurrentRound < _gameManager.MaxRounds)
             {
                 Debug.Log("[ScoringState] Non-final round, advancing to next round");
+                BlightBoard.Clear();   // blights last one scoring only
                 _gameManager.StartNewRound();
             }
             else

@@ -83,6 +83,7 @@ public static class GameLexicon
         if (card.IsCamp) return $"{CampName} #{card.Amount}";
         if (card.IsSkyTower) return SkyTowerName;
         if (card.IsProvisions) return "Provisions";
+        if (card.IsBlight) return BlightName;
         if (card.IsParchment) return ParchmentName;
         if (card.IsFarm)
         {
@@ -125,6 +126,9 @@ public static class GameLexicon
         if (card.IsProvisions)
             return "Resolves immediately when picked: draw 2 cards from the deck and play them at once.";
 
+        if (card.IsBlight)
+            return $"Play in the build phase on any 2x2 block of tiles, yours included. Those tiles produce no resource at this round's scoring, then recover. A {CityName} shields its own tile and the tiles next to it. Price: you lose half of what the hardest-hit opponent loses, rounded up. Can be kept for a later round."; 
+
         if (card.IsFarm)
         {
             return card.Farm switch
@@ -155,4 +159,5 @@ public static class GameLexicon
     public const string SkyTowerName = "Hellgate";
     public const string CampName = "Warcamp";
     public const string MarketName = "Bazaar";
+    public const string BlightName = "Blight";
 }

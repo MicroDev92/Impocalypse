@@ -147,7 +147,7 @@ namespace Draft.Services
             // Build deck once per game
             if (UseDeckDealing && IsMasterClient && _gridService != null)
             {
-                _deck = DeckBuilder.BuildDeck(_gridService);
+                _deck = DeckBuilder.BuildDeck(_gridService, TotalPlayers);
                 _deckPosition = 0;
             }
 
@@ -577,7 +577,7 @@ namespace Draft.Services
         {
             if (card == null) return;
 
-            if (card.IsCity || card.IsFarm || card.IsCamp || card.IsSkyTower || card.IsProvisions)
+            if (card.IsBuildable || card.IsProvisions)
             {
                 if (!_playerCityCards.ContainsKey(actorNumber))
                     _playerCityCards[actorNumber] = new List<CardData>();
@@ -607,7 +607,7 @@ namespace Draft.Services
             // Exact match first (local placement shares the same card object);
             // fall back to any city of the same strength (network re-creates the card).
             var match = cards.FirstOrDefault(c => c.Serialize() == cityCard.Serialize())
-                        ?? cards.FirstOrDefault(c => c.Strength == cityCard.Strength);
+                        ?? cards.FirstOrDefault(c => c.Type == cityCard.Type && c.Strength == cityCard.Strength);
             if (match != null)
             {
                 cards.Remove(match);
@@ -845,9 +845,9 @@ namespace Draft.Services
                     // Resolve NOW (draft rules): draw 2 and play them immediately.
                     ResolveProvisionsPick(senderActorId, effectivePicks, granted);
                 }
-                else if (card.IsCity || card.IsFarm || card.IsCamp || card.IsSkyTower)
+                else if (card.IsBuildable)
                 {
-                    // Store buildable card (city/farm/camp/skytower) for the construction phase
+                    // Store buildable card (city/farm/camp/skytower/blight) for the construction phase
                     if (!_playerCityCards.ContainsKey(senderActorId))
                         _playerCityCards[senderActorId] = new List<CardData>();
                     _playerCityCards[senderActorId].Add(card);

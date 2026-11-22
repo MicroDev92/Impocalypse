@@ -221,6 +221,7 @@ public static class LeftSidebarRestyle
         set.domain = Icon("domain");
         set.pact = Icon("pact");
         set.treasure = Icon("treasure");
+        set.blight = Icon("blight");
         set.speaker = Icon("speaker");
         set.speakerWave1 = Icon("speaker_wave1");
         set.speakerWave2 = Icon("speaker_wave2");

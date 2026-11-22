@@ -18,6 +18,7 @@ namespace Construction
         IReadOnlyList<CardData> GetAvailableCityCards(int actorNumber);
         bool TryPlaceCity(int actorNumber, CardData cityCard, string coordinate);
         bool TryPlaceSkyTower(int actorNumber, CardData card, string coordA, string coordB);
+        bool TryPlaceBlight(int actorNumber, CardData card, string anchorCoord);
         void MarkPlayerDone(int actorNumber);
         bool IsPlayerDone(int actorNumber);
         void StartConstruction();
@@ -276,6 +277,35 @@ namespace Construction
             return true;
         }
 
+        /// <summary>
+        /// Casts a Blight on the 2x2 block whose top-left tile is <paramref name="anchorCoord"/>.
+        /// Protected and already-blighted tiles in the block are spared; at least one
+        /// tile must be hit. The broadcast carries the exact tiles hit, so every client
+        /// ends up with the master's result.
+        /// </summary>
+        public bool TryPlaceBlight(int actorNumber, CardData card, string anchorCoord)
+        {
+            if (card == null || !card.IsBlight || _gridService == null) return false;
+
+            var tapped = _gridService.GetTileByCoord(anchorCoord);
+            var block = Scoring.BlightBoard.BlockAt(tapped, _gridService, out var anchor);
+            var targets = Scoring.BlightBoard.Targets(block, _gridService);
+            if (anchor == null || targets.Count == 0)
+            {
+                Debug.LogWarning($"[ConstructionService] Nothing to blight at {anchorCoord}");
+                return false;
+            }
+
+            Scoring.BlightBoard.Apply(actorNumber, targets);
+            ConsumeBuildingCard(actorNumber, card);
+            Audio.Sfx.Play("deny", 0.7f);   // a low, sour knock - placeholder until the blight sounds exist
+
+            string hit = string.Join(",", targets.Select(t => t.coord));
+            Debug.Log($"[ConstructionService] Player {actorNumber} blighted {hit}");
+            SendPlacement(card, actorNumber, anchor.coord, hit);
+            return true;
+        }
+
         /// <summary>Removes a placed card from the round's stock and the draft's persistent stock.</summary>
         private void ConsumeBuildingCard(int actorNumber, CardData card)
         {
@@ -366,6 +396,8 @@ namespace Construction
 
             if (card.IsSkyTower)
                 TryPlaceSkyTower(senderActorId, card, coordA, coordB);
+            else if (card.IsBlight)
+                TryPlaceBlight(senderActorId, card, coordA);
             else
                 TryPlaceCity(senderActorId, card, coordA);
         }
@@ -387,6 +419,19 @@ namespace Construction
 
             var tile = _gridService?.GetTileByCoord(coordA);
             if (tile == null) return;
+
+            if (card.IsBlight)
+            {
+                // The master's list of tiles hit is final. Apply skips tiles this
+                // client already blighted when it cast the card itself.
+                var hit = (coordB ?? "").Split(',')
+                    .Select(c => _gridService.GetTileByCoord(c))
+                    .Where(t => t != null);
+                if (Scoring.BlightBoard.Apply(actorNumber, hit).Count > 0
+                    && actorNumber != (_networkService?.LocalPlayerId ?? -1))
+                    Audio.Sfx.Play("deny", 0.7f);
+                return;
+            }
 
             if (card.IsSkyTower)
             {

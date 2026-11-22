@@ -26,6 +26,7 @@ MonoBehaviour:
   domain: {fileID: 21300000, guid: 533bc30bcc5bea744abef48958ba9175, type: 3}
   pact: {fileID: 21300000, guid: 3fd66f34a73fca24c82e4a943b65eef7, type: 3}
   treasure: {fileID: 21300000, guid: 7c3642bde49f1cd4a985368f1dc5ff28, type: 3}
+  blight: {fileID: 21300000, guid: 365b593f91ebb6843836f2a0df6c3c28, type: 3}
   speaker: {fileID: 21300000, guid: b306c221e5c96244b86c7c6abe6dd97b, type: 3}
   speakerWave1: {fileID: 21300000, guid: 39ab76d5af617a441a92b59523a5a350, type: 3}
   speakerWave2: {fileID: 21300000, guid: 0796ac195fd440f429289b09f81f1f7b, type: 3}

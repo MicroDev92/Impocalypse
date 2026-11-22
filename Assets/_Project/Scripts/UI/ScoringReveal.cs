@@ -37,6 +37,7 @@ namespace UI
     {
         public const float SecondsPerPlayer = 5f;
         public const float PactSecondsPerPlayer = 3f;   // final round only
+        public const float BlightSeconds = 1.6f;        // per player who cast a Blight this round
         private const int MaxDomainsShown = 4;
         private const string FocusKey = "scoring-reveal";
         private const string CanvasName = "UICanvas_v2";
@@ -288,6 +289,17 @@ namespace UI
                 Audio.Sfx.Play("total");
                 yield return new WaitForSeconds(steps > 0 ? 0.8f : SecondsPerPlayer - 0.8f);
 
+                // A Blight's price comes off after the domains, over the tiles it hit.
+                if (BlightBoard.LastPrices.TryGetValue(actor, out int price) && price > 0)
+                {
+                    var blighted = BlightBoard.Tiles.Where(t => BlightBoard.CasterOf(t) == actor).ToList();
+                    BoardFocus.Show(FocusKey, () => blighted);
+                    SetLine(null, $"{GameLexicon.BlightName} price: -{price}");
+                    Audio.Sfx.Play("deny", 0.8f);
+                    yield return CountTotal(running, running - price, BlightSeconds);
+                    running -= price;
+                }
+
                 if (finalRound)
                 {
                     int bonus = PactBonus(actor, grid, out int count);
@@ -374,7 +386,7 @@ namespace UI
             IconRow.Number(_lineRow, domain.Score.ToString(), domain.Score > 0 ? IconRow.Accent : IconRow.Soft);
         }
 
-        private void SetTotal(int value) => _total.text = $"+{value}";
+        private void SetTotal(int value) => _total.text = value >= 0 ? $"+{value}" : $"−{-value}";
 
         /// <summary>Holds for <paramref name="seconds"/>, counting the total up over the first part of it.</summary>
         private IEnumerator CountTotal(int from, int to, float seconds)

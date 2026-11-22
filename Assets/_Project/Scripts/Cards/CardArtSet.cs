@@ -26,6 +26,8 @@ namespace Cards
         public Sprite hellgate;
         public Sprite pact;
         public Sprite provisions;
+        [Tooltip("Optional: when empty, the Blight icon from the UI icon set is used.")]
+        public Sprite blight;
 
         /// <summary>Art for a card, or null when the card has none (e.g. territories).</summary>
         public Sprite SpriteFor(CardData card)
@@ -42,6 +44,7 @@ namespace Cards
             if (card.IsSkyTower) return hellgate;
             if (card.IsParchment) return pact;
             if (card.IsProvisions) return provisions;
+            if (card.IsBlight) return blight != null ? blight : UI.UIIconSet.Instance?.blight;
             return null;
         }
     }

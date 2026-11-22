@@ -39,6 +39,9 @@ namespace UI
         public Sprite pact;
         public Sprite treasure;
 
+        [Header("Take-that")]
+        public Sprite blight;
+
         [Header("Sound")]
         [Tooltip("Speaker body; the waves and the mute cross are separate layers drawn in the same frame.")]
         public Sprite speaker;

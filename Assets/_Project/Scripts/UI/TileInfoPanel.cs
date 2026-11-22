@@ -132,9 +132,11 @@ public class TileInfoPanel : MonoBehaviour
 
         if (descriptionText != null)
         {
-            descriptionText.text = tile.IsOwned
-                ? "Tiles you own join up into Domains, which score Strength x Wealth at the end of each round."
-                : "Claiming this tile adds it to your Domain and scores at the end of the round.";
+            descriptionText.text = Scoring.BlightBoard.IsBlighted(tile)
+                ? $"{GameLexicon.BlightName}ed: this tile produces no resource at this round's scoring. It recovers afterwards."
+                : tile.IsOwned
+                    ? "Tiles you own join up into Domains, which score Strength x Wealth at the end of each round."
+                    : "Claiming this tile adds it to your Domain and scores at the end of the round.";
             descriptionText.gameObject.SetActive(true);
         }
 

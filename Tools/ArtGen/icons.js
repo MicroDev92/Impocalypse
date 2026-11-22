@@ -248,6 +248,24 @@ Object.assign(ICONS, {
   },
 });
 
+// ---------- take-that ----------
+Object.assign(ICONS, {
+  blight(ctx) {                         // a cracked, darkened tile with a wilted sprout
+    ink(ctx, rrect(28, 96, 200, 132, 26), '#4A2A4E');
+    line(ctx, [[60, 196], [98, 170], [92, 140]], '#2A1630', 11);
+    line(ctx, [[98, 170], [150, 182], [196, 156]], '#2A1630', 11);
+    ink(ctx, circle(178, 202, 12), '#9BB04A', 0);
+    ink(ctx, circle(70, 126, 9), '#9BB04A', 0);
+    // a stem that rises, bends over and hangs its head, with a limp leaf
+    const stem = c => { c.moveTo(124, 152); c.bezierCurveTo(118, 70, 150, 28, 180, 44); c.bezierCurveTo(200, 56, 200, 84, 194, 100); };
+    [[INK, 14 + OUT * 2], ['#7C7A3A', 14]].forEach(([col, w]) => {
+      ctx.beginPath(); stem(ctx); ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke();
+    });
+    ink(ctx, ellipse(194, 120, 16, 26, 0.15), '#8E8A3E');          // the drooping bud
+    ink(ctx, ellipse(96, 104, 30, 13, 0.55), '#6E6A30');            // a limp leaf
+  },
+});
+
 function renderIcon(name) {
   const c = newCanvas(IS);
   ICONS[name](c.getContext('2d'));

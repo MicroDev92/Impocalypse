@@ -33,7 +33,18 @@ namespace Scoring
         /// player. Nothing on the board changes; used to preview a claim.
         /// </summary>
         public static List<Fief> CalculateFiefs(int actorNumber, IGridService gridService, TileData pretendOwned)
+            => CalculateFiefs(actorNumber, gridService, pretendOwned, null);
+
+        /// <summary>
+        /// Full form. <paramref name="blighted"/> says which tiles produce nothing this
+        /// round; null means the real blights on the board (see BlightBoard). Blight
+        /// only touches Wealth - a blighted tile still joins its domain and keeps its
+        /// citadel's strength.
+        /// </summary>
+        public static List<Fief> CalculateFiefs(int actorNumber, IGridService gridService, TileData pretendOwned,
+                                                System.Func<TileData, bool> blighted)
         {
+            blighted ??= BlightBoard.IsBlighted;
             var fiefs = new List<Fief>();
             var ownedTiles = new List<TileData>(gridService.GetOwnedTiles(actorNumber));
             if (pretendOwned != null && !ownedTiles.Contains(pretendOwned)) ownedTiles.Add(pretendOwned);
@@ -89,6 +100,7 @@ namespace Scoring
                 int markets = 0;
                 foreach (var t in fief.Tiles)
                 {
+                    if (blighted(t)) continue;   // produces nothing this round
                     var baseRes = t.BaseResource;
                     if (baseRes != ResourceType.None) resources.Add(baseRes);
 

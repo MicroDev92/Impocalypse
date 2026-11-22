@@ -67,7 +67,9 @@ namespace StateMachine.States
                     summary += $"\n{name}: {kvp.Value} {GameLexicon.ScoreName}";
                 }
 
-                _eventBus?.Publish(new ShowStatusEvent(summary));
+                // The full table is on the final scores screen (GameOverUI); the
+                // status line in the top bar only has room for the result.
+                _eventBus?.Publish(new ShowStatusEvent($"Game over - {winnerName} wins"));
                 Debug.Log($"[GameOverState] {summary}");
             }
             else

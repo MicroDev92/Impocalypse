@@ -142,6 +142,8 @@ namespace StateMachine.States
                 }
             }
 
+            RoundScoreHistory.Record(_gameManager?.CurrentRound ?? 1, _playerScores);
+
             // Add round scores to cumulative
             _gameManager?.AddRoundScores(_playerScores);
 

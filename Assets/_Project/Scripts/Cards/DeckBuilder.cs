@@ -71,7 +71,7 @@ namespace Cards
                 deck.Add(CardData.Parchment(ParchmentRule.Treasure, amount));
 
             // Common resources. The three resource terrains share 48 tiles, split
-            // differently each game (typically about 13/16/19 - see GridGenerator
+            // differently each game (13 to 19 each, typically about 14/16/18 - see GridGenerator
             // SplitResources), so a player typically finishes with a handful of each;
             // amount 3 is the top end at ~12 points. On a board where that resource
             // is scarce the same pact is worth less - reading the board is the skill.

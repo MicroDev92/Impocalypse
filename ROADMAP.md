@@ -564,10 +564,12 @@ determination all worked. Everything below is on top of a working game.
   - Already different: 18 farms incl. bazaars (deck 188 vs 182), own pact rules,
     warcamp priority numbers, timers, board focus, scoring reveal, draft preview.
     A generated board whose resource split changes every game (2026-11-22, Aleksa's
-    original idea): Styx/Grove/Field share 48 tiles, starting at 16 each with 16
-    random single-tile moves (minimum 10 each), so typically about 13/16/19 and
-    about one game in ten as lopsided as 11/15/22. Knobs on GridGenerator:
-    resourceShuffleMoves, minTilesPerResource. Ashlands 40 and Peaks 12 stay fixed.
+    original idea): Styx/Grove/Field share 48 tiles, starting at 16 each with 10
+    random single-tile moves, each resource kept within 13-19. Typically about
+    14/16/18; the most lopsided possible is 13/16/19. Aim (Aleksa): some territories
+    more important, no resource the key. First try was 10-28 with 16 moves - too
+    swingy. Knobs on GridGenerator: resourceShuffleMoves, minTilesPerResource,
+    maxTilesPerResource. Ashlands 40 and Peaks 12 stay fixed.
     Watch: whether a scarce resource makes its PerResource pacts feel dead.
     Planned and different: Blight (step 11), pact review (step 12).
   - Directions to explore, each one only after it has been playtested:

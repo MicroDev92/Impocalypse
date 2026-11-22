@@ -97,14 +97,16 @@ public class GridGenerator : MonoBehaviour, IGridService
     }
 
     [Header("Resource split")]
-    [Tooltip("The three resource terrains (Styx, Grove, Field) always share the same total, but each game splits it differently. The split starts even and this many single tiles are moved at random from one resource to another: 0 = the old fixed 16/16/16; 16 = typically about 13/16/19, now and then as lopsided as 11/15/22.")]
-    [Range(0, 40)] public int resourceShuffleMoves = 16;
-    [Tooltip("No resource terrain ever drops below this many tiles.")]
-    [Range(4, 16)] public int minTilesPerResource = 10;
+    [Tooltip("The three resource terrains (Styx, Grove, Field) always share the same total, but each game splits it differently. The split starts even and this many single tiles are moved at random from one resource to another (0 = the old fixed 16/16/16).")]
+    [Range(0, 40)] public int resourceShuffleMoves = 10;
+    [Tooltip("No resource terrain ever drops below this many tiles. Aim (Aleksa, 2026-11-22): enough spread to make some territories more important, never so much that one resource becomes the key to the game.")]
+    [Range(4, 16)] public int minTilesPerResource = 13;
+    [Tooltip("No resource terrain ever grows past this many tiles.")]
+    [Range(16, 40)] public int maxTilesPerResource = 19;
 
     /// <summary>
-    /// Re-deals the resource terrains' shared total into a new split, e.g. 13/16/19
-    /// instead of 16/16/16, so a resource can be scarce in one game and plentiful
+    /// Re-deals the resource terrains' shared total into a new split, e.g. 14/16/18
+    /// instead of 16/16/16 (always within 13-19 by default), so a resource can be scarce in one game and plentiful
     /// in the next. Moving single tiles from an even start keeps most games close to
     /// even and makes lopsided boards rare, rather than equally likely.
     /// Uses the seeded random stream, so every client gets the same split.
@@ -126,7 +128,7 @@ public class GridGenerator : MonoBehaviour, IGridService
             int i = Random.Range(0, 3);
             int from = resources[i];
             int to = resources[(i + 1 + Random.Range(0, 2)) % 3];   // always a different one
-            if (_terrainQuota[from] <= minTilesPerResource) continue;
+            if (_terrainQuota[from] <= minTilesPerResource || _terrainQuota[to] >= maxTilesPerResource) continue;
             _terrainQuota[from]--;
             _terrainQuota[to]++;
         }

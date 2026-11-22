@@ -29,6 +29,8 @@ namespace UI
         [Tooltip("Shown while the player owns no tiles yet.")]
         [SerializeField] private TMP_Text emptyText;
 
+        private float _headerSize;   // the header's designed font size, before auto-fit
+
         [Header("Layout")]
         [Tooltip("Panel height with no rows; each row adds its own height on top. The sidebar may give the panel less than it asks for, in which case the list scrolls.")]
         [SerializeField] private float baseHeight = 56f;
@@ -79,10 +81,21 @@ namespace UI
             ClearRows();
 
             int total = domains.Sum(d => d.Score);
+            // "Your Domains: 0" read as a count - with six domains listed under it.
+            // Say both things: how many, and what they are worth this round.
             if (headerText != null)
+            {
                 headerText.text = domains.Count > 0
-                    ? $"Your {GameLexicon.FiefName}s: {total}"
+                    ? $"Your {GameLexicon.FiefName}s ({domains.Count}) · {total} {GameLexicon.ScoreName}"
                     : $"Your {GameLexicon.FiefName}s";
+                // Shrink to fit rather than wrap or spill out of the sidebar, but
+                // never grow past the size the header was designed at.
+                if (_headerSize <= 0f) _headerSize = headerText.fontSize;
+                headerText.enableAutoSizing = true;
+                headerText.fontSizeMax = _headerSize;
+                headerText.fontSizeMin = Mathf.Min(11f, _headerSize);
+                headerText.textWrappingMode = TextWrappingModes.NoWrap;
+            }
 
             if (emptyText != null)
                 emptyText.gameObject.SetActive(domains.Count == 0);

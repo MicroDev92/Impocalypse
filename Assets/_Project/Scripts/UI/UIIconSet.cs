@@ -50,6 +50,9 @@ namespace UI
         public Sprite speakerWave3;
         public Sprite speakerMute;
 
+        [Header("Menu")]
+        public Sprite menu;
+
         [Header("Chrome")]
         [Tooltip("9-sliced recess used behind rows built in code (player cards).")]
         public Sprite panelInset;

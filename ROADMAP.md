@@ -361,6 +361,13 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
+> **UI pass 2026-11-22** (from a walk through every screen): done - final scores screen,
+> phase banner (styled, says "Round N of 4"), picked/citadel card colours, in-game menu
+> with Leave game (top-bar icon), "Your Domains (6) · 12 Infamy" header, build-phase
+> note that unbuilt cards carry over. Still to do: lobby (portraits, "2 / 4", copy code
+> or join link, sound button), event log with round summaries and Blight casts, main
+> menu art + the dead Options button + a version number.
+>
 > **Bookmark 2026-11-22:** step 11 (Blight) is in, first pass: rules, placement with a
 > price preview, scoring, reveal step, shared marker. Checked in the Editor against a fake
 > second player only - not yet in a WebGL build or a real networked game. Per-imp themes,

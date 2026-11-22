@@ -100,7 +100,7 @@ namespace Construction
             }
 
             if (instructionText != null)
-                instructionText.text = "Select a building, then click a highlighted tile to place it.";
+                instructionText.text = $"Pick a building, then tap a highlighted tile. {KeepNote()}";
 
             BuildButtons(cityCards);
 
@@ -573,6 +573,20 @@ namespace Construction
             }
         }
 
+        /// <summary>
+        /// What happens to buildings left unbuilt: kept for later rounds, except in
+        /// the last round. New players assumed Done threw them away.
+        /// </summary>
+        private static string KeepNote() => IsLastRound()
+            ? "Last round: unbuilt cards are lost."
+            : "Unbuilt cards carry over to later rounds.";
+
+        private static bool IsLastRound()
+        {
+            var game = ServiceLocator.GetService<IGameManager>();
+            return game != null && game.CurrentRound >= game.MaxRounds;
+        }
+
         private void AfterPlacement(int localPlayer, string message)
         {
             var remaining = _constructionService.GetAvailableCityCards(localPlayer);
@@ -656,7 +670,13 @@ namespace Construction
             }
 
             if (doneButton != null) doneButton.interactable = false;
-            if (instructionText != null) instructionText.text = "Waiting for other players...";
+            if (instructionText != null)
+            {
+                int left = localPlayer >= 0 ? _constructionService?.GetAvailableCityCards(localPlayer)?.Count ?? 0 : 0;
+                instructionText.text = left == 0 || IsLastRound()
+                    ? "Waiting for other players..."
+                    : $"Waiting for other players... Your {left} unbuilt card{(left == 1 ? " is" : "s are")} kept for later rounds.";
+            }
 
             _selectedCityCard = null;
             ClearBlightPreview();

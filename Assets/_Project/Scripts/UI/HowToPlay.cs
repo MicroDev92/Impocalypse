@@ -86,7 +86,7 @@ namespace UI
         }
 
         /// <summary>A copy of a styled button with its own label and no behaviour of its own.</summary>
-        private static Button CopyButton(GameObject source, string name, string label, float fontSize)
+        internal static Button CopyButton(GameObject source, string name, string label, float fontSize)
         {
             var copy = Instantiate(source, source.transform.parent);
             copy.name = name;

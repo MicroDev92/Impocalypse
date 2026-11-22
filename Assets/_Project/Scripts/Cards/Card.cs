@@ -659,7 +659,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         }
         else if (_isConfirmed)
         {
-            background.color = confirmedColor;
+            background.color = PickedColor;
         }
         else if (_isUnavailable)
         {
@@ -669,14 +669,34 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         {
             background.color = highlightColor;
         }
-        else if (cardData != null && cardData.IsCity)
-        {
-            background.color = cityCardColor;
-        }
         else
         {
+            // Citadels used to get a bluish tint here (cityCardColor, a greybox
+            // leftover) that made them look disabled next to every other card.
             background.color = normalColor;
         }
+
+        SetPickedGlow(_isConfirmed && !_isDisabled);
+    }
+
+    // A picked card: warm parchment (the same tint the build bar uses for the
+    // selected building) inside an ember rim. Replaces the flat green of the
+    // greybox (confirmedColor), which matched nothing else in the game.
+    private static readonly Color PickedColor = new(1f, 0.86f, 0.58f, 1f);
+    private static readonly Color PickedRim = new(1f, 0.52f, 0.12f, 1f);
+    private Outline _pickedGlow;
+
+    private void SetPickedGlow(bool on)
+    {
+        if (_pickedGlow == null)
+        {
+            if (!on || background == null) return;
+            _pickedGlow = background.gameObject.AddComponent<Outline>();
+            _pickedGlow.effectColor = PickedRim;
+            _pickedGlow.effectDistance = new Vector2(5f, -5f);
+            _pickedGlow.useGraphicAlpha = false;
+        }
+        _pickedGlow.enabled = on;
     }
 
     public void SetSelectionListener(ICardSelectionListener listener)

@@ -248,6 +248,13 @@ Object.assign(ICONS, {
   },
 });
 
+// ---------- chrome ----------
+Object.assign(ICONS, {
+  menu(ctx) {                           // three bars: the in-game menu
+    [64, 128, 192].forEach(y => ink(ctx, rrect(34, y - 21, 188, 42, 21), IC.bone));
+  },
+});
+
 // ---------- take-that ----------
 Object.assign(ICONS, {
   blight(ctx) {                         // a cracked, darkened tile with a wilted sprout

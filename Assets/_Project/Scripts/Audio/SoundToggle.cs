@@ -46,12 +46,14 @@ namespace Audio
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            // Game: the right end of the top bar. The "On board" counters move left
-            // to make room, so nothing in the bar is covered.
+            // Game: the right end of the top bar, just left of the menu button
+            // (UI.InGameMenu takes the corner). The "On board" counters move left
+            // to make room for both, so nothing in the bar is covered.
             var bar = GameObject.Find("TopBar");
             if (bar != null && bar.transform is RectTransform barRect)
             {
-                const float size = 46f, margin = 16f, lip = 13f;   // lip: wooden edge at the foot of the bar art
+                const float size = 46f, lip = 13f;   // lip: wooden edge at the foot of the bar art
+                const float margin = UI.InGameMenu.TopBarMargin + UI.InGameMenu.TopBarSize + 12f;
                 var toggle = Create(barRect, size);
                 var rt = (RectTransform)toggle.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
@@ -59,7 +61,9 @@ namespace Audio
                 rt.anchoredPosition = new Vector2(-margin, lip / 2f);
 
                 if (barRect.Find("ResourceGroup") is RectTransform counters)
-                    counters.offsetMax = new Vector2(counters.offsetMax.x - (size + margin + 6f), counters.offsetMax.y);
+                    // Shrink by the speaker's own width only; the menu button moves
+                    // the counters along for its slot (InGameMenu).
+                    counters.offsetMax = new Vector2(counters.offsetMax.x - (size + 22f), counters.offsetMax.y);
                 return;
             }
 

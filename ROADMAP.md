@@ -361,6 +361,22 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
+> **Bookmark 2026-11-29 (end of session) - start here next time.**
+> Done today, all live at https://impocalypse.vercel.app and in Build/Impocalypse-WebBuild.zip
+> for itch (HEAD 0e10799, not pushed):
+> - Hosting on Vercel (Tools/Deploy: `python -I Tools/Deploy/deploy.py --prod` after a
+>   Unity WebGL build). Brotli served natively. Hobby plan = non-commercial only.
+> - Lobby: imp portraits, "PLAYERS 2 / 4", empty seats, COPY code, sound button.
+> - Event log: Round dividers fixed (they never showed), Blight casts, round scores.
+> - "Your Pacts (Game End)" + How to play says pacts score once, at the end.
+> - Treasures as six items and the pact info panel (details below). Aleksa checked the
+>   live build: "all looks good".
+> Not yet confirmed in a real multiplayer game: Leave game, COPY on iPhone/itch, lobby
+> portrait order and round-score lines with 2+ players, Blight between players.
+> Next candidates: join links (?room=CODE, now possible on Vercel), main menu art +
+> Options + version number, Blight per-imp themes/sounds, step 12 rest of pact review,
+> step 10 building animations, step 13 diverge (the Steam blocker - see Milestone E).
+>
 > **Treasures and pacts 2026-11-29:** the six generic Treasures (+2,2,3,3,4,5) became
 > six items, one per value, rarer = worth more: Gold Teeth +1 x2, Spare Ribs +2 x2,
 > Charon's Coin +3 x2, Sin Tax +4, Bone China +5, Precious Bane +6 (9 cards, 27 pts,
@@ -697,6 +713,15 @@ ownership, highlights and buildings; more detail makes it harder to read).*
       scale. Options: keep a global pin; let players choose a region in the
       (still unbuilt) Options screen and show it beside the code; or encode the
       region into the code itself. Decide here, not by accident.
+- [ ] **Prerequisites before a store page (noted 2026-11-29):**
+      - Step 13, diverge from Bunny Kingdom (or license it) - the real blocker.
+      - A Windows desktop build (Unity can make one; Photon works the same).
+      - Rejoin after a dropped connection - strangers on Steam drop far more than friends.
+      - Photon plan: the free tier caps concurrent players (CCU); check the limit and price.
+      - Decide bots/solo. The North Star leaves them out of 1.0, but a multiplayer-only
+        indie game with an empty lobby is hard to sell - revisit before the store page.
+      - Business side: Steamworks under the sole proprietorship (tax forms), price,
+        and moving Vercel to Pro if the web version stays up once the game earns money.
 - [ ] Steamworks account ($100 one-time)
 - [ ] Store page: capsule art, screenshots, trailer/GIFs (art pass feeds this)
 - [ ] Wishlist window (a few weeks minimum before launch)

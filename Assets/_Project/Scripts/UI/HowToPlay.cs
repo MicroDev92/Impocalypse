@@ -211,7 +211,7 @@ namespace UI
             Label(panel, "No citadel, or no resource, and the domain scores 0.", 20f, IconRow.Soft, false, TextAlignmentOptions.Left, rightX, y, colW, 28f);
             y += 44f;
             Step(panel, icons != null ? icons.pact : null, "PACTS",
-                 "Secret cards you draft. They score extra at the very end of the game.", rightX, y, colW);
+                 "Secret cards you draft. They score once, at the very end of the game - not each round.", rightX, y, colW);
 
             // ---- tips and close ----
             Label(panel, "Tip: tap a player's portrait to see their land. Hover a territory card to see what it is worth.",

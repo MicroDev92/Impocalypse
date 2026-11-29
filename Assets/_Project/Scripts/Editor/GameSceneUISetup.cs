@@ -646,7 +646,7 @@ public static class GameSceneUISetup
         rect.sizeDelta = new Vector2(-PanelPadding * 2, 150);
         rect.anchoredPosition = new Vector2(0, PanelPadding);
 
-        var header = CreateTextObject(panel.transform, "PactsHeader", "Your Pacts", 14, FontStyles.Bold);
+        var header = CreateTextObject(panel.transform, "PactsHeader", "Your Pacts (Game End)", 14, FontStyles.Bold);
         SetAnchored(header, new Vector2(0, 1), new Vector2(1, 1), new Vector2(8, -6), new Vector2(-8, -6), 22f);
         header.GetComponent<TMP_Text>().color = TextAccent;
 

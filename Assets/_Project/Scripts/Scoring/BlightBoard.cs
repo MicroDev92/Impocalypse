@@ -125,7 +125,12 @@ namespace Scoring
                 t.SetBlighted(true, tint);
                 applied.Add(t);
             }
-            if (applied.Count > 0) BoardChanged(applied[0]);
+            if (applied.Count > 0)
+            {
+                BoardChanged(applied[0]);
+                if (ServiceLocator.TryGetService(out IEventBus bus) && bus != null)
+                    bus.Publish(new BlightCastEvent(caster, applied.Select(t => t.coord).ToArray()));
+            }
             return applied;
         }
 

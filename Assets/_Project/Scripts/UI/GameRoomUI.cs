@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using TMPro;
 using _Project.Scripts.Utility;
 using Core.Events;
+using Config;
 
 /// <summary>
 /// UI controller for the GameRoom scene (lobby).
@@ -25,11 +26,16 @@ public class GameRoomUI : MonoBehaviour
 
     private IEventBus _eventBus;
     private INetworkService _networkService;
+    private PlayerColorPalette _palette;
+    private TMP_Text _copyLabel;
+    private float _copiedUntil;
 
     private void Start()
     {
         _networkService = ServiceLocator.GetService<INetworkService>();
         ServiceLocator.TryGetService(out _eventBus);
+        _palette = Resources.Load<PlayerColorPalette>("PlayerColorPalette");
+        BuildCopyButton();
 
         if (_eventBus != null)
         {
@@ -145,13 +151,16 @@ public class GameRoomUI : MonoBehaviour
             roomNameText.text = _networkService.CurrentRoomName ?? "----";
         }
 
-        // Status
+        // Status: what this player should do next.
         if (statusText != null)
         {
             bool isMaster = _networkService?.IsMasterClient ?? false;
-            statusText.text = isMaster
-                ? "You are the host"
-                : "Waiting for host to start...";
+            int count = _networkService?.GetPlayerIds()?.Count ?? 1;
+            statusText.text = !isMaster
+                ? "Waiting for the host to start..."
+                : count < 2
+                    ? "Share the room code with your friends to invite them"
+                    : "Start when everyone is in";
         }
 
         BuildPlayerList();
@@ -169,6 +178,13 @@ public class GameRoomUI : MonoBehaviour
         if (_networkService == null) return;
 
         var playerIds = _networkService.GetPlayerIds();
+
+        // Each player's imp. PlayerService hands the colours out at game start in
+        // actor-number order (AssignPlayerIdentities), so the same order here shows
+        // everyone the imp they are about to play.
+        var colorIds = _palette != null ? _palette.GetAllColorIds() : null;
+        var byJoin = new System.Collections.Generic.List<int>(playerIds);
+        byJoin.Sort();
         foreach (var actorNumber in playerIds)
         {
             GameObject entry = Instantiate(playerEntryPrefab, playerListParent);
@@ -184,7 +200,134 @@ public class GameRoomUI : MonoBehaviour
             
                 text.text = label;
             }
+
+            int slot = byJoin.IndexOf(actorNumber);
+            string colorId = colorIds != null && slot >= 0 && slot < colorIds.Length ? colorIds[slot] : null;
+            DressEntry(entry, colorId);
         }
+
+        // Empty seats, so "how many more can join" is visible at a glance.
+        int max = MaxPlayers();
+        for (int i = playerIds.Count; i < max; i++)
+        {
+            GameObject entry = Instantiate(playerEntryPrefab, playerListParent);
+            var seatText = entry.GetComponentInChildren<TMP_Text>();
+            if (seatText != null)
+            {
+                seatText.text = "waiting for a player...";
+                seatText.fontStyle = FontStyles.Italic;
+            }
+            DressEntry(entry, null);
+            entry.AddComponent<CanvasGroup>().alpha = 0.45f;
+        }
+
+        // "PLAYERS 2 / 4"
+        var header = playerListParent.parent != null ? playerListParent.parent.Find("PlayersHeader") : null;
+        if (header != null && header.TryGetComponent<TMP_Text>(out var headerText))
+            headerText.text = $"PLAYERS  {playerIds.Count} / {max}";
+    }
+
+    /// <summary>
+    /// The imp's portrait at the left of a row, and the accent strip in its colour.
+    /// A null colour (an empty seat) gets an empty frame.
+    /// </summary>
+    private void DressEntry(GameObject entry, string colorId)
+    {
+        const float size = 40f;
+        var color = Color.white;
+        Sprite portrait = null;
+        if (_palette != null && !string.IsNullOrEmpty(colorId))
+        {
+            var info = _palette.GetColorById(colorId);
+            if (info != null) color = info.primaryColor;
+            portrait = _palette.GetPortrait(colorId);
+        }
+
+        var accent = entry.transform.Find("Accent");
+        if (accent != null && accent.TryGetComponent<Image>(out var strip) && !string.IsNullOrEmpty(colorId))
+            strip.color = color;
+
+        var go = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(entry.transform, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.sizeDelta = new Vector2(size, size);
+        rt.anchoredPosition = new Vector2(14f, 0f);
+        var image = go.GetComponent<Image>();
+        image.raycastTarget = false;
+        image.preserveAspect = true;
+        if (portrait != null) image.sprite = portrait;
+        else
+        {
+            var icons = UI.UIIconSet.Instance;
+            image.sprite = icons != null ? icons.portraitRing : null;
+            image.color = new Color(1f, 1f, 1f, 0.35f);
+            if (image.sprite == null) image.enabled = false;
+        }
+
+        // Push the name past the portrait.
+        var name = entry.transform.Find("Name") as RectTransform;
+        if (name != null) name.offsetMin = new Vector2(14f + size + 12f, name.offsetMin.y);
+    }
+
+    private static int MaxPlayers()
+    {
+        var room = Photon.Pun.PhotonNetwork.CurrentRoom;
+        return room != null && room.MaxPlayers > 0 ? room.MaxPlayers : 4;
+    }
+
+    /// <summary>
+    /// A COPY button to the right of the room code. On a phone the code otherwise
+    /// has to be typed into a chat by hand.
+    /// </summary>
+    private void BuildCopyButton()
+    {
+        if (roomNameText == null) return;
+        var icons = UI.UIIconSet.Instance;
+
+        var go = new GameObject("CopyCodeButton", typeof(RectTransform), typeof(Image), typeof(Button), typeof(UI.WebClipboard));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(roomNameText.transform.parent, false);
+        var code = roomNameText.rectTransform;
+        rt.anchorMin = rt.anchorMax = code.anchorMin;
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.sizeDelta = new Vector2(130f, 52f);
+        // To the right of the centred code, level with its middle.
+        float codeMiddle = code.anchoredPosition.y - code.sizeDelta.y * (code.pivot.y - 0.5f);
+        rt.anchoredPosition = new Vector2(code.anchoredPosition.x + 150f, codeMiddle - 4f);
+
+        var image = go.GetComponent<Image>();
+        if (icons != null && icons.button != null)
+        {
+            image.sprite = icons.button;
+            image.type = Image.Type.Sliced;
+        }
+        else image.color = new Color(0.78f, 0.28f, 0.16f, 1f);
+
+        go.GetComponent<UI.WebClipboard>().Text = () => _networkService?.CurrentRoomName;
+        go.GetComponent<Button>().onClick.AddListener(() => _copiedUntil = Time.unscaledTime + 1.6f);
+
+        var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+        var lrt = (RectTransform)labelGo.transform;
+        lrt.SetParent(rt, false);
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = new Vector2(6f, 10f);   // the button art has a lip along its bottom edge
+        lrt.offsetMax = new Vector2(-6f, -4f);
+        _copyLabel = labelGo.GetComponent<TextMeshProUGUI>();
+        if (icons != null && icons.displayFont != null) _copyLabel.font = icons.displayFont;
+        _copyLabel.text = "COPY";
+        _copyLabel.fontSize = 20f;
+        _copyLabel.alignment = TextAlignmentOptions.Center;
+        _copyLabel.color = new Color(0.96f, 0.91f, 0.83f, 1f);
+        _copyLabel.raycastTarget = false;
+    }
+
+    private void Update()
+    {
+        if (_copyLabel != null)
+            _copyLabel.text = Time.unscaledTime < _copiedUntil ? "COPIED" : "COPY";
     }
 
     private void UpdateStartButton()

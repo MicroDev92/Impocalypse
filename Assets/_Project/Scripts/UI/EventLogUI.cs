@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Config;
 using Core;
 using Core.Events;
@@ -19,13 +20,17 @@ namespace UI
     /// staring at the board: who claimed what, who built what. It only reports
     /// what every player can already see - never picks, hands or pacts.
     ///
+    /// Also: a divider at the start of each round and of each build phase, every
+    /// Blight cast, and once a round's scoring reveal is over, what everyone
+    /// scored that round (so the totals are not given away during the reveal).
+    ///
     /// Lives on the sidebar's empty-state object, so it is visible exactly when
     /// the tile / card info is not. It keeps recording while hidden.
     /// </summary>
     public class EventLogUI : MonoBehaviour
     {
         [Tooltip("Newest entries at the top; older ones beyond this are dropped.")]
-        [SerializeField] private int maxRows = 9;
+        [SerializeField] private int maxRows = 14;
         [Tooltip("Longest list of tiles one 'claimed' line collects before a new line starts.")]
         [SerializeField] private int maxCoordsPerRow = 4;
 
@@ -56,8 +61,8 @@ namespace UI
             if (_bus == null) return;
             _bus.Unsubscribe<ImpSpawnedEvent>(OnImpSpawned);
             _bus.Unsubscribe<CityPlacedEvent>(OnBuildingPlaced);
-            _bus.Unsubscribe<RoundStartedEvent>(OnRoundStarted);
             _bus.Unsubscribe<GamePhaseChangedEvent>(OnPhaseChanged);
+            _bus.Unsubscribe<BlightCastEvent>(OnBlightCast);
         }
 
         private void Subscribe()
@@ -67,8 +72,8 @@ namespace UI
 
             _bus.Subscribe<ImpSpawnedEvent>(OnImpSpawned);
             _bus.Subscribe<CityPlacedEvent>(OnBuildingPlaced);
-            _bus.Subscribe<RoundStartedEvent>(OnRoundStarted);
             _bus.Subscribe<GamePhaseChangedEvent>(OnPhaseChanged);
+            _bus.Subscribe<BlightCastEvent>(OnBlightCast);
         }
 
         private void Build()
@@ -138,11 +143,72 @@ namespace UI
             _claimText = null;
         }
 
-        private void OnRoundStarted(RoundStartedEvent evt) => AddDivider($"Round {evt.RoundNumber}");
-
         private void OnPhaseChanged(GamePhaseChangedEvent evt)
         {
-            if (evt.NewPhase == GamePhase.Build) AddDivider("Build phase");
+            // The round's scores, once its reveal is over.
+            if (evt.PreviousPhase == GamePhase.Scoring) AddRoundScores();
+
+            // Round dividers come from here: RoundStartedEvent was never published,
+            // so the "Round N" line it was meant to add never appeared.
+            if (evt.NewPhase == GamePhase.Draft)
+            {
+                var game = ServiceLocator.GetService<IGameManager>();
+                int round = game?.CurrentRound ?? 1;
+                int rounds = game?.MaxRounds ?? 4;
+                AddDivider(round >= rounds ? $"Round {round} - final round" : $"Round {round}");
+            }
+            else if (evt.NewPhase == GamePhase.Build) AddDivider("Build phase");
+        }
+
+        private void OnBlightCast(BlightCastEvent evt)
+        {
+            var row = AddRow(evt.Caster);
+            IconRow.Word(row, "blighted");
+            var coords = evt.Coordinates ?? System.Array.Empty<string>();
+            IconRow.Number(row, string.Join(", ", coords), IconRow.Bright, 18f);
+            _claimText = null;
+        }
+
+        /// <summary>
+        /// "Round 2 scores", then a line per player, best first:
+        /// [portrait] +12 [infamy]  (34)       - this round, and the running total
+        /// with "Blight -2" added when that player paid for one.
+        /// </summary>
+        private void AddRoundScores()
+        {
+            var network = ServiceLocator.GetService<INetworkService>();
+            var game = ServiceLocator.GetService<IGameManager>();
+            var ids = network?.GetPlayerIds();
+            if (ids == null || ids.Count == 0) return;
+
+            int round = 0;
+            var lines = new List<(int actor, int score)>();
+            foreach (int actor in ids)
+            {
+                var history = Scoring.RoundScoreHistory.For(actor);
+                if (history.Count == 0) continue;
+                round = Mathf.Max(round, history.Count);
+                lines.Add((actor, history[history.Count - 1]));
+            }
+            if (lines.Count == 0) return;
+
+            var totals = game?.GetCumulativeScores();
+            var prices = Scoring.BlightBoard.LastPrices;
+            var icons = UIIconSet.Instance;
+
+            AddDivider($"Round {round} scores");
+            // Rows are added at the top, so add the lowest first to end with the best on top.
+            foreach (var (actor, score) in lines.OrderBy(l => l.score))
+            {
+                var row = AddRow(actor);
+                IconRow.Number(row, score >= 0 ? $"+{score}" : score.ToString(), score > 0 ? IconRow.Accent : IconRow.Soft, 18f);
+                if (icons != null && icons.infamy != null) IconRow.Icon(row, icons.infamy, 20f);
+                if (totals != null && totals.TryGetValue(actor, out int total))
+                    IconRow.Number(row, $"({total})", IconRow.Soft, 16f);
+                if (prices.TryGetValue(actor, out int price) && price > 0)
+                    IconRow.Word(row, $"Blight -{price}");
+            }
+            _claimText = null;
         }
 
         private static string DescribeBuilding(CityPlacedEvent evt)

@@ -94,6 +94,22 @@ namespace Core.Events
     }
 
     /// <summary>
+    /// Fired on every client when a Blight lands (see Scoring.BlightBoard), with
+    /// the tiles it actually hit.
+    /// </summary>
+    public struct BlightCastEvent : IGameEvent
+    {
+        public int Caster { get; }
+        public string[] Coordinates { get; }
+
+        public BlightCastEvent(int caster, string[] coordinates)
+        {
+            Caster = caster;
+            Coordinates = coordinates;
+        }
+    }
+
+    /// <summary>
     /// Fired when the game ends.
     /// </summary>
     public struct GameEndedEvent : IGameEvent

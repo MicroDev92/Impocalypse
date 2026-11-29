@@ -364,9 +364,11 @@ determination all worked. Everything below is on top of a working game.
 > **UI pass 2026-11-22** (from a walk through every screen): done - final scores screen,
 > phase banner (styled, says "Round N of 4"), picked/citadel card colours, in-game menu
 > with Leave game (top-bar icon), "Your Domains (6) · 12 Infamy" header, build-phase
-> note that unbuilt cards carry over. Still to do: lobby (portraits, "2 / 4", copy code
-> or join link, sound button), event log with round summaries and Blight casts, main
-> menu art + the dead Options button + a version number.
+> note that unbuilt cards carry over. Done 2026-11-29: lobby (imp portraits, "2 / 4",
+> empty seats, COPY code button via Plugins/WebGL/Clipboard.jslib, sound button) and
+> event log (working "Round N" dividers, Blight casts, per-round scores after each
+> reveal). Still to do: main menu art + the dead Options button + a version number;
+> a join link (blocked: itch's iframe hides the page URL, needs research).
 >
 > **Bookmark 2026-11-22:** step 11 (Blight) is in, first pass: rules, placement with a
 > price preview, scoring, reveal step, shared marker. Checked in the Editor against a fake

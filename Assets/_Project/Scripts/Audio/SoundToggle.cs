@@ -67,6 +67,18 @@ namespace Audio
                 return;
             }
 
+            // Lobby (GameRoom): the top-right corner, as on the main menu.
+            var room = Object.FindAnyObjectByType<GameRoomUI>();
+            if (room != null && room.GetComponentInParent<Canvas>() is Canvas roomCanvas)
+            {
+                var toggle = Create((RectTransform)roomCanvas.rootCanvas.transform, 72f);
+                var rt = (RectTransform)toggle.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(1f, 1f);
+                rt.anchoredPosition = new Vector2(-40f, -40f);
+                return;
+            }
+
             // Main menu: the top-right corner.
             var options = GameObject.Find("OptionsButton");
             if (options != null && options.transform.parent is RectTransform menu)

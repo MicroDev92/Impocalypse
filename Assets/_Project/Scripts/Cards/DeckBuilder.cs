@@ -65,9 +65,14 @@ namespace Cards
             // PerFief and LargestFief deliberately pull against each other: one rewards
             // spreading into many domains, the other pouring everything into one.
 
-            // Flat points. Never dead, whatever the board ends up looking like, so they
-            // set a floor under a hand that drafts badly.
-            foreach (int amount in new[] { 2, 2, 3, 3, 4, 5 })
+            // Treasures: flat points. Never dead, whatever the board ends up looking
+            // like, so they set a floor under a hand that drafts badly. Each value is
+            // its own item (GameLexicon.TreasureName), rarer the more it is worth:
+            //   Gold Teeth +1 x2, Spare Ribs +2 x2, Charon's Coin +3 x2,
+            //   Sin Tax +4, Bone China +5, Precious Bane +6.
+            // 9 cards, 27 points - an average of 3.0, against 3.17 for the six
+            // generic Treasures (2,2,3,3,4,5) they replaced on 2026-11-29.
+            foreach (int amount in new[] { 1, 1, 2, 2, 3, 3, 4, 5, 6 })
                 deck.Add(CardData.Parchment(ParchmentRule.Treasure, amount));
 
             // Common resources. The three resource terrains share 48 tiles, split
@@ -75,8 +80,11 @@ namespace Cards
             // SplitResources), so a player typically finishes with a handful of each;
             // amount 3 is the top end at ~12 points. On a board where that resource
             // is scarce the same pact is worth less - reading the board is the skill.
+            // One +1 of each was cut (2026-11-29) to make room for the three extra
+            // Treasures and keep the deck at its old size: the +1s were the weakest
+            // and most numerous pacts, and the most at the mercy of the resource split.
             foreach (var common in new[] { ResourceType.Wood, ResourceType.Carrot, ResourceType.Fish })
-                foreach (int amount in new[] { 1, 1, 2, 2, 3 })
+                foreach (int amount in new[] { 1, 2, 2, 3 })
                     deck.Add(CardData.Parchment(ParchmentRule.PerResource, amount, common));
 
             // Luxuries. Exactly one Special Farm exists per luxury resource, so these

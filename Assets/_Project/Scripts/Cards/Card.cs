@@ -403,7 +403,8 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         return data.Rule switch
         {
-            Cards.ParchmentRule.Treasure => $"Treasure\n+{data.Amount}",
+            // The item's name on two lines ("Charon's / Coin"), then its value.
+            Cards.ParchmentRule.Treasure => $"{GameLexicon.TreasureName(data.Amount).Replace(' ', '\n')}\n+{data.Amount}",
             Cards.ParchmentRule.PerResource => $"Pact\n+{data.Amount} per\n{GameLexicon.ResourceShort(data.Resource)}",
             Cards.ParchmentRule.PerFief => $"Pact\n+{data.Amount} per\nDomain",
             Cards.ParchmentRule.LargestFief => $"Pact\n+{data.Amount}/tile\nbiggest",

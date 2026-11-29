@@ -106,6 +106,7 @@ public class GameOverUI : MonoBehaviour
         public IReadOnlyList<int> Rounds;
         public int Pacts;
         public int PactCount;
+        public int TreasureCount;
         public int Total;
         public int Rank;
     }
@@ -140,7 +141,8 @@ public class GameOverUI : MonoBehaviour
                 foreach (var pact in draft.GetPlayerParchments(kv.Key))
                 {
                     row.Pacts += ParchmentEvaluator.Evaluate(pact, kv.Key, grid);
-                    row.PactCount++;
+                    if (pact.IsTreasure) row.TreasureCount++;
+                    else row.PactCount++;
                 }
             }
             rows.Add(row);
@@ -355,7 +357,10 @@ public class GameOverUI : MonoBehaviour
 
         // The name sits in the middle of the row, or a little higher when a pact
         // count goes under it.
-        string sub = row.PactCount > 0 ? $"{row.PactCount} {GameLexicon.ParchmentName.ToLower()}{(row.PactCount == 1 ? "" : "s")}" : "";
+        var subParts = new List<string>();
+        if (row.PactCount > 0) subParts.Add($"{row.PactCount} {GameLexicon.ParchmentName.ToLower()}{(row.PactCount == 1 ? "" : "s")}");
+        if (row.TreasureCount > 0) subParts.Add($"{row.TreasureCount} treasure{(row.TreasureCount == 1 ? "" : "s")}");
+        string sub = string.Join(", ", subParts);
         bool hasSub = !string.IsNullOrEmpty(sub);
         var name = Label(rt, row.Name, 28f, IconRow.Bright, true, TextAlignmentOptions.MidlineLeft,
                          NameX + o, hasSub ? mid - 12f : mid + 2f, 340f, 40f);
@@ -371,7 +376,7 @@ public class GameOverUI : MonoBehaviour
             Label(rt, value, 26f, Body, true, TextAlignmentOptions.Center, RoundX + i * RoundW + o, mid, RoundW, 44f);
         }
 
-        Label(rt, row.PactCount > 0 || row.Pacts != 0 ? $"+{row.Pacts}" : "-", 26f, Body, true, TextAlignmentOptions.Center,
+        Label(rt, row.PactCount + row.TreasureCount > 0 || row.Pacts != 0 ? $"+{row.Pacts}" : "-", 26f, Body, true, TextAlignmentOptions.Center,
               PactX + o, mid, PactW, 44f);
         Label(rt, row.Total.ToString(), 40f, winner ? IconRow.Accent : IconRow.Bright, true, TextAlignmentOptions.Center,
               TotalX + o, mid - 4f, TotalW, 50f);

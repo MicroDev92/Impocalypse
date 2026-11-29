@@ -42,6 +42,13 @@ namespace Cards
             if (card.IsFarm) return card.Farm == FarmKind.Market ? bazaar : farm;
             if (card.IsCamp) return warcamp;
             if (card.IsSkyTower) return hellgate;
+            // Treasures are not pacts and must not look like one: each has its own
+            // item picture from the UI icon set.
+            if (card.IsTreasure)
+            {
+                var item = UI.UIIconSet.Instance != null ? UI.UIIconSet.Instance.Treasure(card.Amount) : null;
+                if (item != null) return item;
+            }
             if (card.IsParchment) return pact;
             if (card.IsProvisions) return provisions;
             if (card.IsBlight) return blight != null ? blight : UI.UIIconSet.Instance?.blight;

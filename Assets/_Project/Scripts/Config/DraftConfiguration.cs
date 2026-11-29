@@ -59,7 +59,7 @@ namespace Config
 
             return playerCount switch
             {
-                2 => cardsPerPlayer_2Players,
+                1 or 2 => cardsPerPlayer_2Players,   // 1: a solo test game
                 3 => cardsPerPlayer_3Players,
                 4 => cardsPerPlayer_4Players,
                 _ => cardsPerPlayer_4Players

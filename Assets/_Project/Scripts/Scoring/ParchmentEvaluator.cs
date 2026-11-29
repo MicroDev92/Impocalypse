@@ -40,6 +40,48 @@ namespace Scoring
             }
         }
 
+        /// <summary>
+        /// What a pact is worth on the board as it stands, e.g.
+        /// "Right now: 4 Charwood tiles = +8." Null for Treasures, which are always
+        /// worth their number. Shown in the info panel; the board can still change.
+        /// </summary>
+        public static string Progress(CardData parchment, int actorNumber, IGridService grid)
+        {
+            if (parchment == null || !parchment.IsParchment || grid == null) return null;
+
+            int value = Evaluate(parchment, actorNumber, grid);
+            string Plural(int n, string word) => n == 1 ? $"{n} {word}" : $"{n} {word}s";
+
+            switch (parchment.Rule)
+            {
+                case ParchmentRule.PerResource:
+                {
+                    int n = CountResourceTiles(actorNumber, parchment.Resource, grid);
+                    return $"Right now: {Plural(n, GameLexicon.Resource(parchment.Resource) + " tile")} = +{value}.";
+                }
+                case ParchmentRule.PerFief:
+                {
+                    int n = FiefCalculator.CalculateFiefs(actorNumber, grid).Count;
+                    return $"Right now: {Plural(n, GameLexicon.FiefName.ToLower())} = +{value}.";
+                }
+                case ParchmentRule.LargestFief:
+                {
+                    var fiefs = FiefCalculator.CalculateFiefs(actorNumber, grid);
+                    int n = fiefs.Count == 0 ? 0 : fiefs.Max(f => f.Tiles.Count);
+                    return n == 0
+                        ? "Right now: no domain yet = +0."
+                        : $"Right now: your biggest domain is {Plural(n, "tile")} = +{value}.";
+                }
+                case ParchmentRule.PerCity:
+                {
+                    int n = grid.GetOwnedTiles(actorNumber).Count(t => t.Building == BuildingKind.City);
+                    return $"Right now: {Plural(n, GameLexicon.CityName.ToLower())} = +{value}.";
+                }
+                default:
+                    return null;
+            }
+        }
+
         private static int CountResourceTiles(int actorNumber, ResourceType resource, IGridService grid)
         {
             if (resource == ResourceType.None) return 0;

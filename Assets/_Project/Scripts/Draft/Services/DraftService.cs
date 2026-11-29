@@ -131,8 +131,18 @@ namespace Draft.Services
             if (_deck.Count == 0)
                 return draftConfig?.GetCardsPerPlayer(TotalPlayers, IsTestMode) ?? 4;
 
+            // The configured hand size (12 / 12 / 10 for 2 / 3 / 4 players) decides;
+            // the deck only caps it, for a deck too small to deal that many. Hands
+            // used to be derived from the deck alone, which tied them to the card
+            // count: the four-player deck sat one card below the jump to 12-card
+            // hands, so adding any card would have silently lengthened four-player
+            // drafts and emptied the deck (Provisions would then draw nothing).
             int maxRounds = gameConfig?.MaxRounds ?? 4;
-            return draftConfig.GetCardsPerPlayerFromDeck(_deck.Count, TotalPlayers, maxRounds);
+            int fromDeck = draftConfig.GetCardsPerPlayerFromDeck(_deck.Count, TotalPlayers, maxRounds);
+            // Not IsTestMode: GameConfiguration ships with testMode on, and its
+            // 4-card test hands were never applied to deck dealing.
+            int configured = draftConfig.GetCardsPerPlayer(TotalPlayers, false);
+            return Mathf.Min(configured, fromDeck);
         }
 
         public void StartDraft()

@@ -255,6 +255,117 @@ Object.assign(ICONS, {
   },
 });
 
+// ---------- treasures: one item per value (+1 .. +6), rarer = worth more ----------
+function tooth(ctx, x, y, s, rot) {      // a molar: big rounded crown, two short roots
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(s, s);
+  ink(ctx, c => {
+    c.moveTo(-40, -22);
+    c.bezierCurveTo(-42, -50, -14, -50, 0, -40);
+    c.bezierCurveTo(14, -50, 42, -50, 40, -22);
+    c.bezierCurveTo(40, 0, 34, 14, 28, 18);
+    c.bezierCurveTo(24, 34, 18, 40, 12, 40);
+    c.bezierCurveTo(6, 40, 6, 24, 0, 22);
+    c.bezierCurveTo(-6, 24, -6, 40, -12, 40);
+    c.bezierCurveTo(-18, 40, -24, 34, -28, 18);
+    c.bezierCurveTo(-34, 14, -40, 0, -40, -22);
+    c.closePath();
+  }, IC.gold, OUT / s);
+  line(ctx, [[-24, -28], [-8, -34]], IC.goldHi, 8 / s);
+  ctx.restore();
+}
+Object.assign(ICONS, {
+  gold_teeth(ctx) {                     // +1: a little pile of gold teeth
+    tooth(ctx, 82, 156, 1.05, -0.35);
+    tooth(ctx, 176, 160, 1.05, 0.3);
+    tooth(ctx, 128, 104, 1.2, 0.05);
+  },
+  spare_ribs(ctx) {                     // +2: a little rack of ribs off a spine, with a bow
+    [[INK, 24 + OUT * 2], [IC.bone, 24]].forEach(([col, w]) => {
+      [70, 120, 170].forEach(y => {                                     // ribs, curving down and out
+        ctx.beginPath();
+        ctx.moveTo(72, y);
+        ctx.bezierCurveTo(140, y - 30, 206, y - 4, 214, y + 34);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = w;
+        ctx.strokeStyle = col;
+        ctx.stroke();
+      });
+    });
+    ink(ctx, rrect(46, 40, 40, 184, 18), IC.boneLo);                   // the spine
+    line(ctx, [[54, 92], [78, 92]], INK, 6);
+    line(ctx, [[54, 144], [78, 144]], INK, 6);
+    ink(ctx, poly([[66, 40], [24, 14], [28, 62]]), IC.wax);            // bow on top
+    ink(ctx, poly([[66, 40], [108, 14], [104, 62]]), IC.wax);
+    ink(ctx, circle(66, 40, 13), IC.wax);
+  },
+  charons_coin(ctx) {                   // +3: the ferryman's coin, a skull struck on it
+    ink(ctx, circle(128, 128, 100), IC.goldLo);
+    ink(ctx, circle(128, 120, 92), IC.gold);
+    ink(ctx, circle(128, 120, 70), null, 8);
+    ink(ctx, c => {                     // skull
+      c.moveTo(94, 116);
+      c.bezierCurveTo(90, 66, 166, 66, 162, 116);
+      c.bezierCurveTo(162, 132, 154, 138, 148, 142);
+      c.lineTo(148, 160);
+      c.lineTo(108, 160);
+      c.lineTo(108, 142);
+      c.bezierCurveTo(102, 138, 94, 132, 94, 116);
+      c.closePath();
+    }, IC.goldHi, 9);
+    ink(ctx, ellipse(113, 112, 10, 12), INK, 0);
+    ink(ctx, ellipse(143, 112, 10, 12), INK, 0);
+    line(ctx, [[64, 60], [84, 46]], IC.goldHi, 10);
+  },
+  sin_tax(ctx) {                        // +4: a sack of collected tax, stamped with horns
+    ink(ctx, c => {
+      c.moveTo(98, 70);
+      c.bezierCurveTo(30, 110, 26, 226, 128, 228);
+      c.bezierCurveTo(230, 226, 226, 110, 158, 70);
+      c.closePath();
+    }, IC.chest);
+    ink(ctx, poly([[96, 74], [80, 36], [128, 56], [176, 36], [160, 74]]), IC.chestLo);   // tied neck
+    line(ctx, [[94, 74], [162, 74]], IC.gold, 12);
+    ink(ctx, circle(128, 156, 40), IC.wax);                                              // the stamp
+    ink(ctx, poly([[106, 146], [96, 118], [118, 136]]), IC.bone, 6);                     // horns on it
+    ink(ctx, poly([[150, 146], [160, 118], [138, 136]]), IC.bone, 6);
+    ink(ctx, circle(128, 162, 14), IC.bone, 6);
+  },
+  bone_china(ctx) {                     // +5: a dainty teacup made of bone
+    ink(ctx, ellipse(128, 206, 102, 26), IC.boneLo);                                     // saucer
+    [[INK, 16 + OUT * 2], [IC.bone, 16]].forEach(([col, w]) => {                        // handle
+      ctx.beginPath();
+      ctx.arc(194, 134, 28, -1.3, 1.5);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+    });
+    ink(ctx, c => {                                                                      // cup
+      c.moveTo(48, 92);
+      c.lineTo(208, 92);
+      c.bezierCurveTo(206, 172, 176, 204, 128, 204);
+      c.bezierCurveTo(80, 204, 50, 172, 48, 92);
+      c.closePath();
+    }, IC.bone);
+    ink(ctx, ellipse(128, 94, 80, 18), IC.wine, 10);                                     // the tea
+    line(ctx, [[72, 130], [184, 130]], IC.wax, 9);                                       // red band
+    ink(ctx, circle(128, 160, 11), INK, 0);                                              // a tiny skull mark
+  },
+  precious_bane(ctx) {                  // +6: Hell's own gold - a glowing, cursed nugget
+    ink(ctx, poly([[56, 150], [70, 92], [116, 56], [176, 66], [214, 112], [204, 176], [150, 214], [86, 204]]), IC.gold);
+    ink(ctx, poly([[90, 112], [120, 84], [166, 92], [150, 126], [106, 136]]), IC.goldHi, 0);
+    line(ctx, [[98, 176], [132, 154], [150, 184], [182, 160]], IC.ember, 11);           // the curse glowing through
+    line(ctx, [[98, 176], [132, 154], [150, 184]], IC.emberHi, 4);
+    [[206, 54, 16], [48, 72, 11], [214, 206, 10]].forEach(([x, y, r]) => {              // sparkles
+      line(ctx, [[x - r, y], [x + r, y]], IC.goldHi, 7);
+      line(ctx, [[x, y - r], [x, y + r]], IC.goldHi, 7);
+    });
+  },
+});
+
 // ---------- take-that ----------
 Object.assign(ICONS, {
   blight(ctx) {                         // a cracked, darkened tile with a wilted sprout

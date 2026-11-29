@@ -26,6 +26,12 @@ MonoBehaviour:
   domain: {fileID: 21300000, guid: 533bc30bcc5bea744abef48958ba9175, type: 3}
   pact: {fileID: 21300000, guid: 3fd66f34a73fca24c82e4a943b65eef7, type: 3}
   treasure: {fileID: 21300000, guid: 7c3642bde49f1cd4a985368f1dc5ff28, type: 3}
+  goldTeeth: {fileID: 21300000, guid: 8d15851092842ba43b206efa8972a625, type: 3}
+  spareRibs: {fileID: 21300000, guid: 7ef931b625a103a49b75d69fb91f536d, type: 3}
+  charonsCoin: {fileID: 21300000, guid: acb8a0a84242ae746aec30ed7dc125ed, type: 3}
+  sinTax: {fileID: 21300000, guid: e2b72c0b12b83364699456b7b8ad7332, type: 3}
+  boneChina: {fileID: 21300000, guid: 6e1537127a851724ba9b43e61b823dd0, type: 3}
+  preciousBane: {fileID: 21300000, guid: 3327e24ad04e55940a6fed7dd04a6b61, type: 3}
   blight: {fileID: 21300000, guid: 365b593f91ebb6843836f2a0df6c3c28, type: 3}
   speaker: {fileID: 21300000, guid: b306c221e5c96244b86c7c6abe6dd97b, type: 3}
   speakerWave1: {fileID: 21300000, guid: 39ab76d5af617a441a92b59523a5a350, type: 3}

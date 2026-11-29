@@ -222,6 +222,12 @@ public static class LeftSidebarRestyle
         set.pact = Icon("pact");
         set.treasure = Icon("treasure");
         set.blight = Icon("blight");
+        set.goldTeeth = Icon("gold_teeth");
+        set.spareRibs = Icon("spare_ribs");
+        set.charonsCoin = Icon("charons_coin");
+        set.sinTax = Icon("sin_tax");
+        set.boneChina = Icon("bone_china");
+        set.preciousBane = Icon("precious_bane");
         set.speaker = Icon("speaker");
         set.speakerWave1 = Icon("speaker_wave1");
         set.speakerWave2 = Icon("speaker_wave2");

@@ -158,7 +158,7 @@ namespace UI
 
             Sprite counted = pact.Rule switch
             {
-                ParchmentRule.Treasure => icons.treasure,
+                ParchmentRule.Treasure => icons.Treasure(pact.Amount),
                 ParchmentRule.PerResource => icons.Resource(pact.Resource),
                 ParchmentRule.PerFief => icons.domain,
                 ParchmentRule.LargestFief => icons.tile,
@@ -173,6 +173,7 @@ namespace UI
             switch (pact.Rule)
             {
                 case ParchmentRule.Treasure:
+                    IconRow.Word(row, GameLexicon.TreasureName(pact.Amount));
                     break;
                 case ParchmentRule.LargestFief:
                     IconRow.Word(row, "each, biggest");
@@ -187,7 +188,7 @@ namespace UI
 
         private static string Describe(CardData p) => p.Rule switch
         {
-            ParchmentRule.Treasure => $"Treasure: +{p.Amount}",
+            ParchmentRule.Treasure => $"{GameLexicon.TreasureName(p.Amount)}: +{p.Amount}",
             ParchmentRule.PerResource => $"+{p.Amount} per {GameLexicon.Resource(p.Resource)}",
             ParchmentRule.PerFief => $"+{p.Amount} per domain",
             ParchmentRule.LargestFief => $"+{p.Amount}/tile in biggest domain",

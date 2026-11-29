@@ -361,6 +361,15 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
+> **Treasures and pacts 2026-11-29:** the six generic Treasures (+2,2,3,3,4,5) became
+> six items, one per value, rarer = worth more: Gold Teeth +1 x2, Spare Ribs +2 x2,
+> Charon's Coin +3 x2, Sin Tax +4, Bone China +5, Precious Bane +6 (9 cards, 27 pts,
+> avg 3.0). Room made by cutting one +1 pact per common resource (15 -> 12), so the deck
+> stays 190/191. Hand size now comes from DraftConfiguration (12/12/10), the deck only
+> caps it - the 4-player deck was one card below the jump to 12-card hands. Pact info
+> panel: title matches the card, rule first, "Right now: ... = +N" line. Own art per
+> Treasure (ArtGen icons.js). Spare names kept for later cards: none left.
+>
 > **UI pass 2026-11-22** (from a walk through every screen): done - final scores screen,
 > phase banner (styled, says "Round N of 4"), picked/citadel card colours, in-game menu
 > with Leave game (top-bar icon), "Your Domains (6) · 12 Infamy" header, build-phase

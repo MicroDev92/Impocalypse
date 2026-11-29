@@ -39,6 +39,30 @@ namespace UI
         public Sprite pact;
         public Sprite treasure;
 
+        [Header("Treasures (one item per value, +1 to +6)")]
+        public Sprite goldTeeth;
+        public Sprite spareRibs;
+        public Sprite charonsCoin;
+        public Sprite sinTax;
+        public Sprite boneChina;
+        public Sprite preciousBane;
+
+        /// <summary>The picture of the Treasure worth <paramref name="amount"/>; the chest if unknown.</summary>
+        public Sprite Treasure(int amount)
+        {
+            Sprite item = amount switch
+            {
+                1 => goldTeeth,
+                2 => spareRibs,
+                3 => charonsCoin,
+                4 => sinTax,
+                5 => boneChina,
+                6 => preciousBane,
+                _ => null
+            };
+            return item != null ? item : treasure;
+        }
+
         [Header("Take-that")]
         public Sprite blight;
 

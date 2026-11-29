@@ -84,7 +84,19 @@ public static class GameLexicon
         if (card.IsSkyTower) return SkyTowerName;
         if (card.IsProvisions) return "Provisions";
         if (card.IsBlight) return BlightName;
-        if (card.IsParchment) return ParchmentName;
+        if (card.IsParchment)
+        {
+            // The same thing the card in hand says, written out in full.
+            return card.Rule switch
+            {
+                ParchmentRule.Treasure => $"{TreasureName(card.Amount)}: +{card.Amount}",
+                ParchmentRule.PerResource => $"{ParchmentName}: +{card.Amount} per {Resource(card.Resource)}",
+                ParchmentRule.PerFief => $"{ParchmentName}: +{card.Amount} per {FiefName}",
+                ParchmentRule.LargestFief => $"{ParchmentName}: +{card.Amount} per tile, biggest {FiefName}",
+                ParchmentRule.PerCity => $"{ParchmentName}: +{card.Amount} per {CityName}",
+                _ => ParchmentName
+            };
+        }
         if (card.IsFarm)
         {
             return card.Farm switch
@@ -141,14 +153,18 @@ public static class GameLexicon
 
         if (card.IsParchment)
         {
+            // What it does first, when second. (It used to lead with "Kept secret
+            // until the end of the game", the least useful part.) The info panel adds
+            // what a pact is worth right now - see ParchmentEvaluator.Progress.
+            const string when = "Scored once, at the end of the game. The other players can't see it.";
             return card.Rule switch
             {
-                ParchmentRule.Treasure => $"Kept secret until the end of the game, then scores {card.Amount} {ScoreName}.",
-                ParchmentRule.PerResource => $"Kept secret until the end of the game, then scores {card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own.",
-                ParchmentRule.PerFief => $"Kept secret until the end of the game, then scores {card.Amount} {ScoreName} per {FiefName} you control.",
-                ParchmentRule.LargestFief => $"Kept secret until the end of the game, then scores {card.Amount} {ScoreName} per tile in your largest {FiefName}.",
-                ParchmentRule.PerCity => $"Kept secret until the end of the game, then scores {card.Amount} {ScoreName} per {CityName} you built.",
-                _ => "A secret pact, scored at the end of the game."
+                ParchmentRule.Treasure => $"+{card.Amount} {ScoreName} at the end of the game. {TreasureFlavor(card.Amount)}\nThe other players can't see it.",
+                ParchmentRule.PerResource => $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own (farms count too).\n{when}",
+                ParchmentRule.PerFief => $"+{card.Amount} {ScoreName} for every {FiefName} you control.\n{when}",
+                ParchmentRule.LargestFief => $"+{card.Amount} {ScoreName} for every tile in your biggest {FiefName}.\n{when}",
+                ParchmentRule.PerCity => $"+{card.Amount} {ScoreName} for every {CityName} you build.\n{when}",
+                _ => $"A secret pact. {when}"
             };
         }
 
@@ -160,4 +176,30 @@ public static class GameLexicon
     public const string CampName = "Warcamp";
     public const string MarketName = "Bazaar";
     public const string BlightName = "Blight";
+
+    // ---- Treasures ----
+    // Each Treasure value is its own item, rarer the more it is worth (DeckBuilder).
+
+    public static string TreasureName(int amount) => amount switch
+    {
+        1 => "Gold Teeth",
+        2 => "Spare Ribs",
+        3 => "Charon's Coin",
+        4 => "Sin Tax",
+        5 => "Bone China",
+        6 => "Precious Bane",
+        _ => "Treasure"
+    };
+
+    /// <summary>One line of flavour for the info panel.</summary>
+    public static string TreasureFlavor(int amount) => amount switch
+    {
+        1 => "Pried loose from the grins of the damned.",
+        2 => "Found all over Hell. There is always another rib to spare.",
+        3 => "The ferryman's fare across the Styx - kept instead of paid.",
+        4 => "Every sin is taxed. This is a refund.",
+        5 => "Delicate, priceless, and made of someone.",
+        6 => "Hell's own gold, dug from its soil. Everyone wants it; it ruins them all.",
+        _ => ""
+    };
 }

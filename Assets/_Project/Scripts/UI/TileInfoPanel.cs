@@ -229,6 +229,8 @@ public class TileInfoPanel : MonoBehaviour
     /// Shows a hand card's name, art and full rules. Tile stat rows are hidden -
     /// owner/resource/building don't apply to a card in hand.
     /// </summary>
+    private float _titleSize;   // the title's designed font size, before auto-fit
+
     public void ShowCardInfo(Cards.CardData card, Sprite art)
     {
         if (card == null) return;
@@ -241,7 +243,15 @@ public class TileInfoPanel : MonoBehaviour
         if (cityRow != null) cityRow.SetActive(false);
 
         if (tileTypeName != null)
+        {
+            // Pact titles run long ("Pact: +1 per tile, biggest Domain"): shrink to
+            // fit on one line rather than cut off, never above the designed size.
+            if (_titleSize <= 0f) _titleSize = tileTypeName.fontSize;
+            tileTypeName.enableAutoSizing = true;
+            tileTypeName.fontSizeMax = _titleSize;
+            tileTypeName.fontSizeMin = Mathf.Min(14f, _titleSize);
             tileTypeName.text = GameLexicon.CardName(card);
+        }
 
         if (tilePreviewImage != null)
         {
@@ -262,6 +272,15 @@ public class TileInfoPanel : MonoBehaviour
                 var grid = ServiceLocator.GetService<IGridService>();
                 var preview = network != null ? Scoring.ClaimPreview.For(network.LocalPlayerId, card.Coordinate, grid) : null;
                 if (preview != null) text += "\n\n" + preview.Describe();
+            }
+
+            // Pacts say what they are worth on the board as it stands.
+            if (card.IsParchment)
+            {
+                var network = ServiceLocator.GetService<INetworkService>();
+                var grid = ServiceLocator.GetService<IGridService>();
+                string progress = network != null ? Scoring.ParchmentEvaluator.Progress(card, network.LocalPlayerId, grid) : null;
+                if (!string.IsNullOrEmpty(progress)) text += "\n\n" + progress;
             }
 
             descriptionText.text = text;

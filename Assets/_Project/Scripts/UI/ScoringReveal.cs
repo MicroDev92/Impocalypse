@@ -303,7 +303,7 @@ namespace UI
                 if (finalRound)
                 {
                     int bonus = PactBonus(actor, grid, out int count);
-                    SetLine(null, count == 0 ? "No pacts" : $"{count} pact{(count == 1 ? "" : "s")}: +{bonus}");
+                    SetLine(null, count == 0 ? "No pacts or treasures" : $"Pacts & treasures: +{bonus}");
                     yield return CountTotal(running, running + bonus, PactSecondsPerPlayer - 0.8f);
                     yield return new WaitForSeconds(0.8f);
                 }

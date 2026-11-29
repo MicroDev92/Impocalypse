@@ -210,7 +210,7 @@ namespace UI
             y += 44f;
             Label(panel, "No citadel, or no resource, and the domain scores 0.", 20f, IconRow.Soft, false, TextAlignmentOptions.Left, rightX, y, colW, 28f);
             y += 44f;
-            Step(panel, icons != null ? icons.pact : null, "PACTS",
+            Step(panel, icons != null ? icons.pact : null, "PACTS & TREASURES",
                  "Secret cards you draft. They score once, at the very end of the game - not each round.", rightX, y, colW);
 
             // ---- tips and close ----

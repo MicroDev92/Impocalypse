@@ -275,7 +275,7 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
 
     public void QuickPlay()
     {
-        if (!EnsureConnected("quick play")) return;
+        if (!EnsureConnected("quick play", QuickPlay)) return;
 
         Debug.Log("[NetworkService] Quick Play: looking for an open game");
         PhotonNetwork.JoinRandomRoom();
@@ -283,7 +283,7 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
 
     public void CreateRoom(bool isPublic)
     {
-        if (!EnsureConnected("create a room")) return;
+        if (!EnsureConnected("create a room", () => CreateRoom(isPublic))) return;
 
         _pendingRoomIsPublic = isPublic;
         _createAttempts = 0;
@@ -292,7 +292,7 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
 
     public void JoinRoom(string code)
     {
-        if (!EnsureConnected("join a room")) return;
+        if (!EnsureConnected("join a room", () => JoinRoom(code))) return;
 
         string normalized = RoomCode.Normalize(code);
 
@@ -359,9 +359,21 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
         }
     };
 
-    private bool EnsureConnected(string action)
+    // A menu click that arrives while Photon is still on its way to the master
+    // server (the first second or two after launch). Photon refuses operations
+    // until then, which used to leave the menu stuck on "Creating game...".
+    private System.Action _pendingAction;
+
+    private bool EnsureConnected(string action, System.Action retry = null)
     {
-        if (IsConnected) return true;
+        if (PhotonNetwork.IsConnectedAndReady && PhotonNetwork.Server == ServerConnection.MasterServer) return true;
+
+        if (retry != null && PhotonNetwork.NetworkClientState != ClientState.Disconnected)
+        {
+            Debug.Log($"[NetworkService] Still connecting - will {action} once connected");
+            _pendingAction = retry;
+            return false;
+        }
 
         Debug.LogWarning($"[NetworkService] Cannot {action}: not connected");
         OnRoomJoinFailed?.Invoke("Not connected");
@@ -396,6 +408,10 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     {
         Debug.Log("[NetworkService] Connected to Master Server");
         OnConnectedToServer?.Invoke();
+
+        var pending = _pendingAction;
+        _pendingAction = null;
+        pending?.Invoke();
 
         // Deliberately no room join here. Connecting and joining used to be one step,
         // which is what forced every client into the same hardcoded room. The player

@@ -3014,6 +3014,7 @@ MonoBehaviour:
     hellgate: {fileID: 21300000, guid: d5b5db00f7cc1d847bc98f029f3634be, type: 3}
     pact: {fileID: 21300000, guid: c404db8828bd1194999b5aff9fc5ba34, type: 3}
     provisions: {fileID: 21300000, guid: 4b4d9e9c5aeaa184398da2298534381c, type: 3}
+    blight: {fileID: 0}
   cityCardContainer: {fileID: 2035433340}
   cityCardButtonPrefab: {fileID: 730347159401646627, guid: 422f1261b08cbc44d8af5b73b169204d, type: 3}
   doneButton: {fileID: 1156000281}
@@ -3500,6 +3501,8 @@ MonoBehaviour:
   fieldVariants:
   - {fileID: 21300000, guid: b280c66c501f01141ac784057b12de45, type: 3}
   - {fileID: 21300000, guid: 5d7da3bf6671d9342b855983425daf98, type: 3}
+  - {fileID: 21300000, guid: d1ddb918c9b011e4bb79715280786085, type: 3}
+  - {fileID: 21300000, guid: 1d4517e6bc83d9e49b92ca848c22896d, type: 3}
   peaksVariants:
   - {fileID: 21300000, guid: e4c88eee79beece4e8ae25a3e0ecfddd, type: 3}
   - {fileID: 21300000, guid: e2bb4fbc901d9ce4c92e2eb91b45fd3e, type: 3}
@@ -3513,6 +3516,9 @@ MonoBehaviour:
   tileVisualFill: 1
   randomizeTerrainRotation: 1
   clusterStrength: 3
+  resourceShuffleMoves: 10
+  minTilesPerResource: 13
+  maxTilesPerResource: 19
 --- !u!4 &1766251994
 Transform:
   m_ObjectHideFlags: 0
@@ -4588,11 +4594,11 @@ PrefabInstance:
     - target: {fileID: 3119451532694786381, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 3ca69c6eaffa486438ca34f2ca82ed36, type: 3}
+      objectReference: {fileID: 21300000, guid: 5ed89dfa52da1c4478bea2e6d06295d5, type: 3}
     - target: {fileID: 3423733227172003908, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: fe6ff97f4755fd5439653ca454b6615a, type: 3}
+      objectReference: {fileID: 21300000, guid: d08e1ea28836ec44784815fa8da60c24, type: 3}
     - target: {fileID: 3712376235483846747, guid: 6f7e7183aba63d4499cdd5886a44cdae, type: 3}
       propertyPath: m_text
       value: 'Cards in hand: 0'

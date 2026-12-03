@@ -95,7 +95,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         //
         // NoWrap, because pact labels arrive hand-broken from ParchmentCardLabel.
         // Left to wrap, auto-sizing satisfies itself by splitting a word rather
-        // than shrinking - "+1/Charwoo" above a lone "d" - since a broken word
+        // than shrinking - "+1/Cinder" above a lone "d" - since a broken word
         // technically fits. Denying it that escape makes the font the only thing
         // that can give, and the authored line breaks survive. The cost is that
         // the floor above is now a hard budget: roughly 10 characters per line
@@ -365,6 +365,51 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
         // After LinkToTile, so a territory card can read its tile's terrain art.
         UpdateThumbnail();
+        UpdateResourceBand();
+    }
+
+    // ---- Resource band ----
+    // A coloured strip across the top of the card in its resource's colour, so
+    // Cinders, Souls and Heartbeets cards group by eye (playtest 3: players lost
+    // track of which card fed which resource). Built at runtime so the prefab
+    // needs no changes.
+    private const float BandHeight = 9f;
+    private const float BandInset = 15f;   // inside card_frame's wooden border
+    private Image _band;
+
+    private void UpdateResourceBand()
+    {
+        Color? color = CardArtSet.BandColor(cardData, _linkedTile);
+        if (color == null)
+        {
+            if (_band != null) _band.gameObject.SetActive(false);
+            return;
+        }
+
+        if (_band == null)
+        {
+            if (background == null) return;
+            var go = new GameObject("ResourceBand", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(background.transform, false);
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(BandInset, -BandHeight - BandInset);
+            rt.offsetMax = new Vector2(-BandInset, -BandInset);
+            _band = go.GetComponent<Image>();
+            _band.raycastTarget = false;
+            if (background.sprite != null && background.type == Image.Type.Sliced)
+            {
+                _band.sprite = background.sprite;
+                _band.type = Image.Type.Sliced;
+                _band.pixelsPerUnitMultiplier = background.pixelsPerUnitMultiplier * 2f;
+            }
+        }
+
+        _band.color = color.Value;
+        _band.gameObject.SetActive(true);
+        UpdateVisuals();
     }
 
     /// <summary>
@@ -403,12 +448,15 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         return data.Rule switch
         {
-            // The item's name on two lines ("Charon's / Coin"), then its value.
-            Cards.ParchmentRule.Treasure => $"{GameLexicon.TreasureName(data.Amount).Replace(' ', '\n')}\n+{data.Amount}",
-            Cards.ParchmentRule.PerResource => $"Pact\n+{data.Amount} per\n{GameLexicon.ResourceShort(data.Resource)}",
-            Cards.ParchmentRule.PerFief => $"Pact\n+{data.Amount} per\nDomain",
+            // Playtest 3: the faces carried too many words. A Treasure is its
+            // picture and its value; the name and flavour live in the info panel.
+            Cards.ParchmentRule.Treasure => $"+{data.Amount}",
+            // A pact reads as a formula: the art shows what it counts, the label
+            // says how much each one is worth.
+            Cards.ParchmentRule.PerResource => $"Pact\n+{data.Amount} each",
+            Cards.ParchmentRule.PerFief => $"Pact\n+{data.Amount} each",
             Cards.ParchmentRule.LargestFief => $"Pact\n+{data.Amount}/tile\nbiggest",
-            Cards.ParchmentRule.PerCity => $"Pact\n+{data.Amount} per\nCitadel",
+            Cards.ParchmentRule.PerCity => $"Pact\n+{data.Amount} each",
             _ => "Pact"
         };
     }
@@ -446,6 +494,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (label != null) label.text = "";
         if (button != null) button.interactable = true;
         if (thumbnail != null) { thumbnail.sprite = null; thumbnail.gameObject.SetActive(false); }
+        if (_band != null) _band.gameObject.SetActive(false);
 
         if (resourceIcon != null)
         {
@@ -678,6 +727,14 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         }
 
         SetPickedGlow(_isConfirmed && !_isDisabled);
+
+        // The band dims with the card, or an unpickable card still shouts its colour.
+        if (_band != null)
+        {
+            var c = _band.color;
+            c.a = _isDisabled || _isUnavailable ? 0.35f : 1f;
+            _band.color = c;
+        }
     }
 
     // A picked card: warm parchment (the same tint the build bar uses for the

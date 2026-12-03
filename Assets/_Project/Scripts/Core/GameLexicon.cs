@@ -16,11 +16,11 @@ public static class GameLexicon
     // ---- Resources (internal id -> display name) ----
     public static string Resource(ResourceType r) => r switch
     {
-        ResourceType.Wood => "Charwood",
-        ResourceType.Carrot => "Bloodroot",
+        ResourceType.Wood => "Cinders",
+        ResourceType.Carrot => "Heartbeets",
         ResourceType.Fish => "Souls",
-        ResourceType.Special_A => "Demonsilk",
-        ResourceType.Special_B => "Soulwine",
+        ResourceType.Special_A => "Hellfire",
+        ResourceType.Special_B => "Bloodwine",
         ResourceType.Special_C => "Ectoplasm",
         ResourceType.WildcardCommon => "Any resource",
         _ => ""
@@ -40,8 +40,8 @@ public static class GameLexicon
         TileData.TileType.Grass => "Ashlands",
         TileData.TileType.Water => "The Styx",
         TileData.TileType.Fish => "The Styx",
-        TileData.TileType.Wood => "Gloomwood Grove",
-        TileData.TileType.Carrot => "Bloodroot Field",
+        TileData.TileType.Wood => "Cinder Mine",
+        TileData.TileType.Carrot => "Heartbeet Patch",
         TileData.TileType.Mountain => "Brimstone Peaks",
         _ => t.ToString()
     };
@@ -53,8 +53,8 @@ public static class GameLexicon
         TileData.TileType.Grass => "Ashlands",
         TileData.TileType.Water => "Styx",
         TileData.TileType.Fish => "Styx",
-        TileData.TileType.Wood => "Grove",
-        TileData.TileType.Carrot => "Field",
+        TileData.TileType.Wood => "Mine",
+        TileData.TileType.Carrot => "Patch",
         TileData.TileType.Mountain => "Peaks",
         _ => t.ToString()
     };
@@ -64,7 +64,7 @@ public static class GameLexicon
     {
         BuildingKind.City => "Citadel",
         BuildingKind.CommonFarm => "Farm",
-        BuildingKind.SpecialFarm => "Luxury Farm",
+        BuildingKind.SpecialFarm => "Refinery",
         BuildingKind.Market => "Bazaar",
         BuildingKind.Camp => "Warcamp",
         _ => ""
@@ -102,7 +102,7 @@ public static class GameLexicon
             return card.Farm switch
             {
                 FarmKind.Market => MarketName,
-                FarmKind.Special => $"Luxury Farm: {Resource(card.Resource)}",
+                FarmKind.Special => $"Refinery: {Resource(card.Resource)}",
                 _ => $"Farm: {Resource(card.Resource)}"
             };
         }
@@ -112,7 +112,7 @@ public static class GameLexicon
     /// <summary>
     /// Full rules text for a card. Cards in hand are far too small to carry this,
     /// so it lives in the inspector panel (hover a card to read it) - that's where
-    /// a new player finds out what a Hellgate is or where a Luxury Farm may go.
+    /// a new player finds out what a Hellgate is or where a Refinery may go.
     /// </summary>
     public static string CardDescription(CardData card)
     {
@@ -146,7 +146,7 @@ public static class GameLexicon
             return card.Farm switch
             {
                 FarmKind.Market => "Build on an owned tile with no resource. Counts as whichever common resource its Domain is missing.",
-                FarmKind.Special => $"Build on an owned {TerrainShort(card.AllowedTerrain)} tile. Adds {Resource(card.Resource)} to that Domain - luxuries count toward Wealth like any other resource.",
+                FarmKind.Special => $"Build on an owned {TerrainShort(card.AllowedTerrain)} tile. Refines it into {Resource(card.Resource)}, a luxury, added to that Domain. Luxuries count toward Wealth like any other resource.",
                 _ => $"Build on an owned tile that produces nothing. Adds {Resource(card.Resource)} to that Domain."
             };
         }
@@ -160,7 +160,10 @@ public static class GameLexicon
             return card.Rule switch
             {
                 ParchmentRule.Treasure => $"+{card.Amount} {ScoreName} at the end of the game. {TreasureFlavor(card.Amount)}\nThe other players can't see it.",
-                ParchmentRule.PerResource => $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own (farms count too).\n{when}",
+                // A luxury only ever comes from a Refinery, so "tiles (farms count too)" was wrong for it.
+                ParchmentRule.PerResource => ResourceTypes.IsSpecial(card.Resource)
+                    ? $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} you own (each {Building(BuildingKind.SpecialFarm)} makes one).\n{when}"
+                    : $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own (farms count too).\n{when}",
                 ParchmentRule.PerFief => $"+{card.Amount} {ScoreName} for every {FiefName} you control.\n{when}",
                 ParchmentRule.LargestFief => $"+{card.Amount} {ScoreName} for every tile in your biggest {FiefName}.\n{when}",
                 ParchmentRule.PerCity => $"+{card.Amount} {ScoreName} for every {CityName} you build.\n{when}",

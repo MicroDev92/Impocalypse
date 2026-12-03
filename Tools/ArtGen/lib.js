@@ -170,6 +170,29 @@ function tileFrame(ctx, paint, o = {}) {
   ctx.stroke();
 }
 
+// ---------- thicker outer outline ----------
+// Stamps the drawing's silhouette in INK all around it, then the drawing on top:
+// every icon and building gets the same heavier "sticker" outline without
+// redrawing each one (2026-12-03, after comparing with ChatGPT's redraws).
+// r is in pixels of the canvas it is applied to.
+function thickenOutline(src, r) {
+  const w = src.width, h = src.height;
+  const sil = newCanvas(w, h);
+  const sg = sil.getContext('2d');
+  sg.drawImage(src, 0, 0);
+  sg.globalCompositeOperation = 'source-in';
+  sg.fillStyle = INK;
+  sg.fillRect(0, 0, w, h);
+  const out = newCanvas(w, h);
+  const og = out.getContext('2d');
+  for (let a = 0; a < 24; a++) {
+    const t = (a / 24) * Math.PI * 2;
+    og.drawImage(sil, Math.cos(t) * r, Math.sin(t) * r);
+  }
+  og.drawImage(src, 0, 0);
+  return out;
+}
+
 // ---------- output helpers ----------
 function newCanvas(w, h = w) {
   const c = document.createElement('canvas');

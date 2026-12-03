@@ -115,7 +115,8 @@ async function main() {
   show(sheet61, 'Each tile at 61px, shown 4x');
 
   // ---- UI icons: full size, and at the 28px the sidebars show them (x4) ----
-  const icons = Object.keys(ICONS).map(name => ({ name: 'icon_' + name, canvas: renderIcon(name) }));
+  // Icons get the heavier outline at export (6 px at the 256 frame).
+  const icons = Object.keys(ICONS).map(name => ({ name: 'icon_' + name, canvas: thickenOutline(renderIcon(name), 6) }));
   const iconSheet = contactSheet(icons, 128, 7, (ctx, t, x, y) => ctx.drawImage(mipDown(t.canvas, 128), x, y));
   const iconSheet28 = contactSheet(icons, 112, 7, (ctx, t, x, y) => {
     ctx.fillStyle = '#241812';
@@ -131,7 +132,8 @@ async function main() {
   show(chromeSheet, 'Panels and buttons (2x)');
 
   // ---- buildings, card art, card frame, background ----
-  const buildings = Object.keys(BUILDINGS).map(n => ({ name: (n === 'pact' || n === 'provisions' ? 'card_' : 'building_') + n, canvas: renderBuilding(n) }));
+  // Buildings and card art too (24 px at their 1024 frame = the icons' 6 px at 256).
+  const buildings = Object.keys(BUILDINGS).map(n => ({ name: (n === 'pact' || n === 'provisions' ? 'card_' : 'building_') + n, canvas: thickenOutline(renderBuilding(n), 24) }));
   const stand = ['ashlands_a', 'field_a', 'ashlands_b', 'grove_a', 'styx_a', 'peaks_a', 'ashlands_c', 'ashlands_d'].map(n => tiles.find(t => t.name === n).canvas);
   const buildingReview = buildingSheet(buildings, stand);
   show(buildingReview, 'Buildings and card art: large, on a 61px tile (x3), on a 22px tile (x6)');

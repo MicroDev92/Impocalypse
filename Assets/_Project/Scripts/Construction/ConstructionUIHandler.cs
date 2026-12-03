@@ -432,7 +432,7 @@ namespace Construction
                 return card.Farm switch
                 {
                     FarmKind.Market => $"{GameLexicon.MarketName} (any resource)",
-                    FarmKind.Special => $"Luxury: {GameLexicon.Resource(card.Resource)} (on {GameLexicon.TerrainShort(card.AllowedTerrain)})",
+                    FarmKind.Special => $"Refinery: {GameLexicon.Resource(card.Resource)} (on {GameLexicon.TerrainShort(card.AllowedTerrain)})",
                     _ => $"Farm: +{GameLexicon.Resource(card.Resource)}"
                 };
             }

@@ -49,9 +49,58 @@ namespace Cards
                 var item = UI.UIIconSet.Instance != null ? UI.UIIconSet.Instance.Treasure(card.Amount) : null;
                 if (item != null) return item;
             }
-            if (card.IsParchment) return pact;
+            // A pact shows what it counts, so it reads as a formula: [icon] +2.
+            if (card.IsParchment)
+            {
+                var counted = PactSubject(card);
+                return counted != null ? counted : pact;
+            }
             if (card.IsProvisions) return provisions;
             if (card.IsBlight) return blight != null ? blight : UI.UIIconSet.Instance?.blight;
+            return null;
+        }
+
+        /// <summary>The icon of what a pact counts: a resource, a domain, a tile or a citadel.</summary>
+        public static Sprite PactSubject(CardData card)
+        {
+            var icons = UI.UIIconSet.Instance;
+            if (icons == null || card == null) return null;
+            return card.Rule switch
+            {
+                ParchmentRule.PerResource => icons.Resource(card.Resource),
+                ParchmentRule.PerFief => icons.domain,
+                ParchmentRule.LargestFief => icons.tile,
+                ParchmentRule.PerCity => icons.strength,
+                _ => null
+            };
+        }
+
+        // ---- Resource colours ----
+        // One colour per resource, used on card bands so a player can tell at a
+        // glance which cards feed the same thing. A luxury takes the colour of the
+        // terrain it is refined on (Hellfire on a Cinder Mine, and so on).
+        public static readonly Color Cinders = new(0xF0 / 255f, 0x7A / 255f, 0x2A / 255f);
+        public static readonly Color Souls = new(0x3F / 255f, 0xB7 / 255f, 0x9F / 255f);
+        public static readonly Color Heartbeets = new(0xA8 / 255f, 0x26 / 255f, 0x4A / 255f);
+
+        public static Color? ResourceColor(ResourceType r) => r switch
+        {
+            ResourceType.Wood or ResourceType.Special_A => Cinders,
+            ResourceType.Fish or ResourceType.Special_C => Souls,
+            ResourceType.Carrot or ResourceType.Special_B => Heartbeets,
+            _ => null
+        };
+
+        /// <summary>
+        /// The band colour for a card, or null for cards that are not about one
+        /// resource. Territories use their tile's resource.
+        /// </summary>
+        public static Color? BandColor(CardData card, TileData tile)
+        {
+            if (card == null) return null;
+            if (card.IsTerritory) return tile != null ? ResourceColor(tile.BaseResource) : null;
+            if (card.IsFarm && card.Farm != FarmKind.Market) return ResourceColor(card.Resource);
+            if (card.IsParchment && card.Rule == ParchmentRule.PerResource) return ResourceColor(card.Resource);
             return null;
         }
     }

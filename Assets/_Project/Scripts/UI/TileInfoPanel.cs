@@ -206,7 +206,7 @@ public class TileInfoPanel : MonoBehaviour
                 {
                     BuildingKind.City => $"{GameLexicon.CityName} (Str {(int)tile.BuildingStrength})",
                     BuildingKind.Market => GameLexicon.MarketName,
-                    BuildingKind.SpecialFarm => $"Luxury Farm ({GameLexicon.Resource(tile.AddedResource)})",
+                    BuildingKind.SpecialFarm => $"Refinery ({GameLexicon.Resource(tile.AddedResource)})",
                     BuildingKind.CommonFarm => $"Farm ({GameLexicon.Resource(tile.AddedResource)})",
                     BuildingKind.Camp => $"{GameLexicon.CampName} (provisional)",
                     _ => "—"

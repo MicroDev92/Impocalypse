@@ -42,7 +42,7 @@ namespace Scoring
 
         /// <summary>
         /// What a pact is worth on the board as it stands, e.g.
-        /// "Right now: 4 Charwood tiles = +8." Null for Treasures, which are always
+        /// "Right now: 4 Cinders tiles = +8." Null for Treasures, which are always
         /// worth their number. Shown in the info panel; the board can still change.
         /// </summary>
         public static string Progress(CardData parchment, int actorNumber, IGridService grid)
@@ -57,7 +57,9 @@ namespace Scoring
                 case ParchmentRule.PerResource:
                 {
                     int n = CountResourceTiles(actorNumber, parchment.Resource, grid);
-                    return $"Right now: {Plural(n, GameLexicon.Resource(parchment.Resource) + " tile")} = +{value}.";
+                    return Cards.ResourceTypes.IsSpecial(parchment.Resource)
+                        ? $"Right now: {n} {GameLexicon.Resource(parchment.Resource)} = +{value}."
+                        : $"Right now: {Plural(n, GameLexicon.Resource(parchment.Resource) + " tile")} = +{value}.";
                 }
                 case ParchmentRule.PerFief:
                 {

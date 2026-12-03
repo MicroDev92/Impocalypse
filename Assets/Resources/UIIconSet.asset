@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acb6fdcf60b0c6b44bc5f9ff4ad18aff, type: 3}
   m_Name: UIIconSet
   m_EditorClassIdentifier: Assembly-CSharp::UI.UIIconSet
-  charwood: {fileID: 21300000, guid: 3ca69c6eaffa486438ca34f2ca82ed36, type: 3}
-  bloodroot: {fileID: 21300000, guid: fe6ff97f4755fd5439653ca454b6615a, type: 3}
+  charwood: {fileID: 21300000, guid: 5ed89dfa52da1c4478bea2e6d06295d5, type: 3}
+  bloodroot: {fileID: 21300000, guid: d08e1ea28836ec44784815fa8da60c24, type: 3}
   souls: {fileID: 21300000, guid: 4dc651a3f01718a46b679317977b46ee, type: 3}
-  demonsilk: {fileID: 21300000, guid: 9cd1eccded12d5d4389db494f202fe80, type: 3}
-  soulwine: {fileID: 21300000, guid: 6b81adcb046e4724581c980ac0caf265, type: 3}
+  demonsilk: {fileID: 21300000, guid: ab056088805063847b02a80a4e984f45, type: 3}
+  soulwine: {fileID: 21300000, guid: 2cdc9f2f207269448880d9462c232e51, type: 3}
   ectoplasm: {fileID: 21300000, guid: 8ef99e49cfdbe1047a1f5d532af18ecd, type: 3}
   anyResource: {fileID: 21300000, guid: d03a44f4431a73b41b5761e994238f78, type: 3}
   strength: {fileID: 21300000, guid: f41341b03deb23346985f04f977ac6b0, type: 3}

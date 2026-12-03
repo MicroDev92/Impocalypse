@@ -595,7 +595,7 @@ public static class GameSceneUISetup
     /// <summary>
     /// Top-bar board counter. With icon art present it shows [icon] 5/16 - the
     /// icon replaces the word, which keeps the bar readable now that resource
-    /// names are long ("Charwood"). Without art it falls back to the word.
+    /// names are long ("Heartbeets") - object names below keep the old ids. Without art it falls back to the word.
     /// </summary>
     private static TMP_Text CreateResourceCounter(Transform parent, string label, string iconName)
     {

@@ -207,11 +207,11 @@ public static class LeftSidebarRestyle
             AssetDatabase.CreateAsset(set, IconSetPath);
         }
 
-        set.charwood = Icon("charwood");
-        set.bloodroot = Icon("bloodroot");
+        set.charwood = Icon("cinders");        // internal field names stay (Wood/Carrot/...)
+        set.bloodroot = Icon("heartbeets");
         set.souls = Icon("souls");
-        set.demonsilk = Icon("demonsilk");
-        set.soulwine = Icon("soulwine");
+        set.demonsilk = Icon("hellfire");
+        set.soulwine = Icon("bloodwine");
         set.ectoplasm = Icon("ectoplasm");
         set.anyResource = Icon("any");
         set.strength = Icon("strength");

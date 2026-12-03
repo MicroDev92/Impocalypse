@@ -26,7 +26,7 @@ namespace Scoring
         [Tooltip("Pull the outline slightly inside the tile edge so it reads as a highlight.")]
         [SerializeField] private float inset = 0.05f;
         [SerializeField] private int outlineSortingOrder = 40;
-        [Tooltip("Dark line drawn under the coloured one, so the outline survives on ground of its own hue (teal on the Styx, red on Bloodroot).")]
+        [Tooltip("Dark line drawn under the coloured one, so the outline survives on ground of its own hue (teal on the Styx, red on the Heartbeet Patch).")]
         [SerializeField] private Color casingColor = new Color(0.09f, 0.05f, 0.04f, 1f);
         [Tooltip("Casing width as a multiple of the line width.")]
         [SerializeField] private float casingScale = 1.5f;

@@ -130,7 +130,44 @@ public class BuildingMarkerSpawner : MonoBehaviour
         var label = marker.GetComponentInChildren<TMP_Text>();
         if (label != null) label.text = string.Empty;
 
+        if (tile.Building == BuildingKind.CommonFarm || tile.Building == BuildingKind.Market)
+            AddResourceBadge(marker, tile);
+
         _buildingMarkers[tile.coord] = (marker, tile.Building);
+    }
+
+    [Header("Altar Badge")]
+    [Tooltip("Size of the resource icon beside an Altar, as a fraction of the cell.")]
+    [SerializeField] private float badgeFraction = 0.46f;
+    [Tooltip("Where the badge sits, from the tile centre, in cells.")]
+    [SerializeField] private Vector2 badgeOffset = new Vector2(0.25f, -0.24f);
+
+    /// <summary>
+    /// An Altar looks the same whatever it conjured, and it stands on barren
+    /// ground, so the board alone could not tell what it adds. A small resource
+    /// icon in the tile's corner says it (the any-resource Altar shows the
+    /// three-colour wheel: what it becomes depends on the domain).
+    /// </summary>
+    private void AddResourceBadge(GameObject marker, TileData tile)
+    {
+        var icon = UI.UIIconSet.Instance != null ? UI.UIIconSet.Instance.Resource(tile.AddedResource) : null;
+        if (icon == null) return;
+
+        var badge = new GameObject("ResourceBadge", typeof(SpriteRenderer));
+        badge.transform.SetParent(marker.transform, false);
+        badge.transform.position = tile.transform.position + (Vector3)badgeOffset;
+
+        var sr = badge.GetComponent<SpriteRenderer>();
+        sr.sprite = icon;
+        sr.sortingOrder = sortingOrder + 1;
+
+        float size = Mathf.Max(icon.bounds.size.x, icon.bounds.size.y);
+        float parentScale = marker.transform.lossyScale.x;
+        if (size > 0f && parentScale > 0f)
+        {
+            float k = badgeFraction / size / parentScale;
+            badge.transform.localScale = new Vector3(k, k, 1f);
+        }
     }
 
     /// <summary>One tower per point of strength, so the art alone says what a citadel is worth.</summary>

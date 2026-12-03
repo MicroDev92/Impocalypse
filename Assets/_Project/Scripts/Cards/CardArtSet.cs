@@ -49,12 +49,9 @@ namespace Cards
                 var item = UI.UIIconSet.Instance != null ? UI.UIIconSet.Instance.Treasure(card.Amount) : null;
                 if (item != null) return item;
             }
-            // A pact shows what it counts, so it reads as a formula: [icon] +2.
-            if (card.IsParchment)
-            {
-                var counted = PactSubject(card);
-                return counted != null ? counted : pact;
-            }
+            // Every pact keeps the same, recognisable pact art; what it counts
+            // is in the formula under it ("+2 / [icon]", see Card).
+            if (card.IsParchment) return pact;
             if (card.IsProvisions) return provisions;
             if (card.IsBlight) return blight != null ? blight : UI.UIIconSet.Instance?.blight;
             return null;

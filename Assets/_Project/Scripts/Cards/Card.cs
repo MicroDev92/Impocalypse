@@ -371,6 +371,46 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         // After LinkToTile, so a territory card can read its tile's terrain art.
         UpdateThumbnail();
         UpdateResourceBand();
+        UpdatePactFormula();
+    }
+
+    // ---- Pact formula ----
+    // A pact card is the pact art plus "+2 / [what it counts]" - no words
+    // (playtest 3: "Pact +2 each" under a citadel picture read as a citadel).
+    private RectTransform _formula;
+
+    private void UpdatePactFormula()
+    {
+        bool isPact = cardData != null && cardData.IsParchment && cardData.Rule != Cards.ParchmentRule.Treasure;
+        var subject = isPact ? CardArtSet.PactSubject(cardData) : null;
+
+        if (subject == null || label == null)
+        {
+            if (_formula != null) _formula.gameObject.SetActive(false);
+            if (label != null) label.enabled = true;
+            return;
+        }
+
+        if (_formula != null) Destroy(_formula.gameObject);
+        _formula = UI.IconRow.Create(label.transform.parent, label.rectTransform.rect.height, 0f);
+        _formula.name = "PactFormula";
+        var src = label.rectTransform;
+        _formula.anchorMin = src.anchorMin;
+        _formula.anchorMax = src.anchorMax;
+        _formula.pivot = src.pivot;
+        _formula.anchoredPosition = src.anchoredPosition;
+        _formula.sizeDelta = src.sizeDelta;
+        _formula.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+        Destroy(_formula.GetComponent<LayoutElement>());
+
+        var color = label.color;
+        // Kept narrow (about 55 of the label's 67 units): in a full hand the
+        // next card overlaps this one's right edge.
+        UI.IconRow.Number(_formula, $"+{cardData.Amount}", color, 21f);
+        UI.IconRow.Number(_formula, "/", color, 16f);
+        UI.IconRow.Icon(_formula, subject, 24f);
+
+        label.enabled = false;
     }
 
     // ---- Resource band ----
@@ -458,10 +498,13 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             Cards.ParchmentRule.Treasure => $"+{data.Amount}",
             // A pact reads as a formula: the art shows what it counts, the label
             // says how much each one is worth.
-            Cards.ParchmentRule.PerResource => $"Pact\n+{data.Amount} each",
-            Cards.ParchmentRule.PerFief => $"Pact\n+{data.Amount} each",
-            Cards.ParchmentRule.LargestFief => $"Pact\n+{data.Amount}/tile\nbiggest",
-            Cards.ParchmentRule.PerCity => $"Pact\n+{data.Amount} each",
+            // Pacts show no words: the formula row ("+2 / [icon]") replaces the
+            // label (see UpdatePactFormula). This text is only the fallback when
+            // the icon set is missing.
+            Cards.ParchmentRule.PerResource => $"+{data.Amount}/\n{GameLexicon.ResourceShort(data.Resource)}",
+            Cards.ParchmentRule.PerFief => $"+{data.Amount}/\nDomain",
+            Cards.ParchmentRule.LargestFief => $"+{data.Amount}/tile\nbiggest",
+            Cards.ParchmentRule.PerCity => $"+{data.Amount}/\nCitadel",
             _ => "Pact"
         };
     }
@@ -500,6 +543,8 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (button != null) button.interactable = true;
         if (thumbnail != null) { thumbnail.sprite = null; thumbnail.gameObject.SetActive(false); }
         if (_band != null) _band.gameObject.SetActive(false);
+        if (_formula != null) _formula.gameObject.SetActive(false);
+        if (label != null) label.enabled = true;
 
         if (resourceIcon != null)
         {

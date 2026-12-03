@@ -54,31 +54,7 @@ function line(ctx, pts, color, width) {
 
 const ICONS = {
   // ---------- resources ----------
-  charwood(ctx) {                       // a charred log with a glowing crack
-    ctx.save();
-    ctx.translate(128, 132);
-    ctx.rotate(-0.42);
-    ink(ctx, rrect(-104, -44, 190, 88, 40), IC.wood);
-    line(ctx, [[-70, 20], [-20, 24], [30, 18]], IC.woodLo, 12);
-    line(ctx, [[-66, -8], [-34, 6], [-10, -12], [22, 2]], IC.ember, 13);
-    line(ctx, [[-60, -9], [-34, 4], [-12, -12]], IC.emberHi, 5);
-    ink(ctx, ellipse(84, 0, 30, 44), IC.woodEnd);
-    ink(ctx, ellipse(84, 0, 11, 18), null, 8);
-    ctx.restore();
-  },
-  bloodroot(ctx) {                      // a fat red root with two leaves
-    ink(ctx, poly([[128, 86], [86, 30], [60, 62], [100, 98]]), IC.leafLo);
-    ink(ctx, poly([[132, 88], [150, 22], [196, 46], [164, 100]]), IC.leaf);
-    ink(ctx, c => {
-      c.moveTo(72, 104);
-      c.bezierCurveTo(70, 70, 186, 70, 186, 106);
-      c.bezierCurveTo(186, 160, 150, 214, 126, 238);
-      c.bezierCurveTo(100, 212, 70, 160, 72, 104);
-      c.closePath();
-    }, IC.root);
-    line(ctx, [[98, 128], [126, 136]], IC.rootLo, 11);
-    line(ctx, [[128, 168], [150, 162]], IC.rootLo, 11);
-  },
+  // Cinders, Heartbeets and the luxuries live in resources.js (2026-12-03).
   souls(ctx) {                          // a little ghost
     ink(ctx, c => {
       c.moveTo(52, 216);
@@ -92,25 +68,6 @@ const ICONS = {
     ink(ctx, ellipse(100, 112, 13, 20), INK, 0);
     ink(ctx, ellipse(156, 112, 13, 20), INK, 0);
     line(ctx, [[76, 84], [92, 60]], IC.soulHi, 10);
-  },
-  demonsilk(ctx) {                      // a bolt of purple cloth
-    ink(ctx, rrect(40, 70, 176, 128, 30), IC.silk);
-    line(ctx, [[64, 108], [192, 108]], IC.silkHi, 13);
-    line(ctx, [[64, 162], [192, 162]], IC.silkLo, 13);
-    ink(ctx, poly([[150, 160], [226, 150], [214, 232], [162, 222]]), IC.silkHi);
-  },
-  soulwine(ctx) {                       // a goblet
-    ink(ctx, rrect(84, 206, 88, 26, 10), IC.gold);
-    ink(ctx, rrect(116, 150, 24, 62, 6), IC.gold);
-    ink(ctx, c => {
-      c.moveTo(54, 36);
-      c.lineTo(202, 36);
-      c.bezierCurveTo(206, 130, 172, 162, 128, 162);
-      c.bezierCurveTo(84, 162, 50, 130, 54, 36);
-      c.closePath();
-    }, IC.gold);
-    ink(ctx, ellipse(128, 44, 62, 20), IC.wine, 10);
-    line(ctx, [[96, 40], [126, 36]], IC.wineHi, 8);
   },
   ectoplasm(ctx) {                      // a slime blob with a drip
     ink(ctx, c => {
@@ -127,7 +84,7 @@ const ICONS = {
     line(ctx, [[176, 78], [190, 96]], IC.ectoLo, 10);
   },
   any(ctx) {                            // wildcard: one disc, three resources
-    const cols = [IC.wood, IC.root, IC.soul];
+    const cols = [RES_COLOR.cinders, RES_COLOR.heartbeets, RES_COLOR.souls];   // the card-band colours
     cols.forEach((col, i) => {
       const a0 = -Math.PI / 2 + (i * Math.PI * 2) / 3;
       ink(ctx, c => { c.moveTo(128, 128); c.arc(128, 128, 96, a0, a0 + (Math.PI * 2) / 3); c.closePath(); }, col, 10);

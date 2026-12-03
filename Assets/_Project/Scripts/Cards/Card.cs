@@ -20,11 +20,6 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private Image resourceIcon;
     [SerializeField] private TextMeshProUGUI resourceLabel;
 
-    [Header("Resource Sprites")]
-    [SerializeField] private Sprite woodResourceSprite;
-    [SerializeField] private Sprite carrotResourceSprite;
-    [SerializeField] private Sprite fishResourceSprite;
-
     [Header("Visual Settings")]
     [SerializeField] private Color normalColor = new Color(0.85f, 0.80f, 0.70f, 1f);
     [SerializeField] private Color highlightColor = new Color(1.0f, 0.85f, 0.40f, 1f);
@@ -632,58 +627,6 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         // it duplicated what the terrain art already shows and collided with the
         // coordinate in the same strip. Exact resource lives in the tile inspector.
         HideResourceDisplay();
-    }
-
-    private void UpdateResourceDisplay()
-    {
-        if (_linkedTile == null)
-        {
-            HideResourceDisplay();
-            return;
-        }
-
-        Sprite sprite = null;
-        string resourceName = "";
-
-        switch (_linkedTile.type)
-        {
-            case TileData.TileType.Wood:
-                sprite = woodResourceSprite;
-                resourceName = GameLexicon.Resource(Cards.ResourceType.Wood);
-                break;
-            case TileData.TileType.Carrot:
-                sprite = carrotResourceSprite;
-                resourceName = GameLexicon.Resource(Cards.ResourceType.Carrot);
-                break;
-            case TileData.TileType.Fish:
-            case TileData.TileType.Water:
-                // The Styx carries Souls
-                sprite = fishResourceSprite;
-                resourceName = GameLexicon.Resource(Cards.ResourceType.Fish);
-                break;
-            case TileData.TileType.Plains:
-                resourceName = GameLexicon.TerrainShort(TileData.TileType.Plains);
-                break;
-            case TileData.TileType.Mountain:
-                resourceName = GameLexicon.TerrainShort(TileData.TileType.Mountain);
-                break;
-            case TileData.TileType.Grass:
-            default:
-                HideResourceDisplay();
-                return;
-        }
-
-        if (resourceIcon != null)
-        {
-            resourceIcon.gameObject.SetActive(sprite != null);
-            resourceIcon.sprite = sprite;
-        }
-
-        if (resourceLabel != null)
-        {
-            resourceLabel.gameObject.SetActive(!string.IsNullOrEmpty(resourceName));
-            resourceLabel.text = resourceName;
-        }
     }
 
     private void UpdateCityDisplay()

@@ -237,9 +237,6 @@ MonoBehaviour:
   background: {fileID: 89693152200477432}
   resourceIcon: {fileID: 0}
   resourceLabel: {fileID: 0}
-  woodResourceSprite: {fileID: 3793571362749045945, guid: ca9246ab2729d1c41949ae299f12872c, type: 3}
-  carrotResourceSprite: {fileID: -5520650189158663657, guid: 26757ca3099d5384cb5a5fe7fe835b40, type: 3}
-  fishResourceSprite: {fileID: 839777722949030240, guid: 8cce3d408a8a7a247a2df6af1c6a79c0, type: 3}
   normalColor: {r: 0.85, g: 0.8, b: 0.7, a: 1}
   highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
   confirmedColor: {r: 0.45, g: 0.78, b: 0.45, a: 1}

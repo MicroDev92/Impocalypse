@@ -569,8 +569,8 @@ public static class GameSceneUISetup
         var onBoard = CreateTextObject(right.transform, "OnBoardLabel", "On board:", 15, FontStyles.Italic);
         onBoard.GetComponent<TMP_Text>().color = TextSecondary;
 
-        var woodAmount = CreateResourceCounter(right.transform, GameLexicon.Resource(Cards.ResourceType.Wood), "charwood");
-        var carrotAmount = CreateResourceCounter(right.transform, GameLexicon.Resource(Cards.ResourceType.Carrot), "bloodroot");
+        var woodAmount = CreateResourceCounter(right.transform, GameLexicon.Resource(Cards.ResourceType.Wood), "cinders");
+        var carrotAmount = CreateResourceCounter(right.transform, GameLexicon.Resource(Cards.ResourceType.Carrot), "heartbeets");
         var fishAmount = CreateResourceCounter(right.transform, GameLexicon.Resource(Cards.ResourceType.Fish), "souls");
 
         // Wire the HUD component
@@ -595,7 +595,7 @@ public static class GameSceneUISetup
     /// <summary>
     /// Top-bar board counter. With icon art present it shows [icon] 5/16 - the
     /// icon replaces the word, which keeps the bar readable now that resource
-    /// names are long ("Heartbeets") - object names below keep the old ids. Without art it falls back to the word.
+    /// names are long ("Heartbeets"). Without art it falls back to the word.
     /// </summary>
     private static TMP_Text CreateResourceCounter(Transform parent, string label, string iconName)
     {
@@ -952,8 +952,8 @@ public static class GameSceneUISetup
 
         // Stat items: territory, wood, carrot, fish
         var terrStat = CreateMiniStat(statsRow.transform, "TerritoryStat", "0", "territory");
-        var woodStat = CreateMiniStat(statsRow.transform, "WoodStat", "0", "charwood");
-        var carrotStat = CreateMiniStat(statsRow.transform, "CarrotStat", "0", "bloodroot");
+        var woodStat = CreateMiniStat(statsRow.transform, "WoodStat", "0", "cinders");
+        var carrotStat = CreateMiniStat(statsRow.transform, "CarrotStat", "0", "heartbeets");
         var fishStat = CreateMiniStat(statsRow.transform, "FishStat", "0", "souls");
 
         // Add PlayerCardUI and wire

@@ -130,7 +130,10 @@ public class BuildingMarkerSpawner : MonoBehaviour
         var label = marker.GetComponentInChildren<TMP_Text>();
         if (label != null) label.text = string.Empty;
 
-        if (tile.Building == BuildingKind.CommonFarm || tile.Building == BuildingKind.Market)
+        // Altars and Refineries: the badge says what they add (a Refinery's
+        // luxury is no more visible from its cauldron than an Altar's resource).
+        if (tile.Building == BuildingKind.CommonFarm || tile.Building == BuildingKind.Market
+            || tile.Building == BuildingKind.SpecialFarm)
             AddResourceBadge(marker, tile);
 
         _buildingMarkers[tile.coord] = (marker, tile.Building);

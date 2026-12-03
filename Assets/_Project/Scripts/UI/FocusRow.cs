@@ -15,9 +15,13 @@ namespace UI
     public class FocusRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         // Hovering a row previews its tiles; clicking pins them until clicked
-        // again. Only one row can be pinned, and a pinned focus is never
-        // replaced by a hover.
+        // again. A hover always previews, even over a pinned row, and leaving
+        // the row brings the pinned focus back. (It used to ignore hovers while
+        // something was pinned, which read as the list locking up.)
         private static string _pinned;
+        private static Func<IEnumerable<TileData>> _pinnedTiles;
+        private static string _hoverKey;
+        private static bool _watching;
         private Func<IEnumerable<TileData>> _tiles;
         private bool _hovering;
         private static readonly Color ActiveTint = new(1f, 0.83f, 0.42f, 0.20f);
@@ -43,38 +47,66 @@ namespace UI
             focus.Refresh();
         }
 
-        private void OnEnable() => BoardFocus.Changed += Refresh;
+        private void OnEnable()
+        {
+            BoardFocus.Changed += Refresh;
+            if (!_watching)
+            {
+                // A focus started elsewhere (a player chip, a card) replaces the
+                // pin, so leaving a row must not bring an old pin back.
+                _watching = true;
+                BoardFocus.Changed += () =>
+                {
+                    if (_pinned != null && !BoardFocus.IsActive(_pinned) && !BoardFocus.IsActive(_hoverKey))
+                    {
+                        _pinned = null;
+                        _pinnedTiles = null;
+                    }
+                };
+            }
+        }
 
         private void OnDisable()
         {
             BoardFocus.Changed -= Refresh;
-            if (_hovering && _pinned != _key && BoardFocus.IsActive(_key)) BoardFocus.Clear(sound: false);
+            if (_hovering) EndHover();
             _hovering = false;
         }
 
         private void OnClick()
         {
-            if (_pinned == _key && BoardFocus.IsActive(_key))
+            if (_pinned == _key)
             {
                 _pinned = null;
+                _pinnedTiles = null;
                 BoardFocus.Clear();
                 return;
             }
             _pinned = _key;
+            _pinnedTiles = _tiles;
             BoardFocus.Show(_key, _tiles);
         }
 
         public void OnPointerEnter(PointerEventData _)
         {
             _hovering = true;
-            bool pinnedElsewhere = _pinned != null && BoardFocus.IsActive(_pinned) && _pinned != _key;
-            if (!pinnedElsewhere && !BoardFocus.IsActive(_key)) BoardFocus.Show(_key, _tiles, sound: false);
+            _hoverKey = _key;
+            if (!BoardFocus.IsActive(_key)) BoardFocus.Show(_key, _tiles, sound: false);
         }
 
         public void OnPointerExit(PointerEventData _)
         {
             _hovering = false;
-            if (_pinned != _key && BoardFocus.IsActive(_key)) BoardFocus.Clear(sound: false);
+            EndHover();
+        }
+
+        /// <summary>Back to the pinned focus if there is one, otherwise to none.</summary>
+        private void EndHover()
+        {
+            if (_hoverKey == _key) _hoverKey = null;
+            if (_pinned == _key) return;
+            if (_pinned != null && _pinnedTiles != null) BoardFocus.Show(_pinned, _pinnedTiles, sound: false);
+            else if (BoardFocus.IsActive(_key)) BoardFocus.Clear(sound: false);
         }
 
         private void Refresh()

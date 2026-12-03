@@ -46,23 +46,24 @@ namespace UI
             else Show(key, tiles);
         }
 
-        public static void Show(string key, Func<IEnumerable<TileData>> tiles)
+        /// <param name="sound">False for hover previews, which come and go too often to click.</param>
+        public static void Show(string key, Func<IEnumerable<TileData>> tiles, bool sound = true)
         {
             if (string.IsNullOrEmpty(key) || tiles == null) return;
 
             EnsureSubscribed();
-            if (_key != key && Audible(key)) Audio.Sfx.Play("focus");
+            if (sound && _key != key && Audible(key)) Audio.Sfx.Play("focus");
             _key = key;
             _tiles = tiles;
             Apply();
             Changed?.Invoke();
         }
 
-        public static void Clear()
+        public static void Clear(bool sound = true)
         {
             if (_key == null) return;
 
-            if (Audible(_key)) Audio.Sfx.Play("unfocus");
+            if (sound && Audible(_key)) Audio.Sfx.Play("unfocus");
             _key = null;
             _tiles = null;
             Apply();

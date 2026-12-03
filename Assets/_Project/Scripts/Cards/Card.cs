@@ -281,6 +281,16 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void ShowClaimPreview()
     {
+        // A pact lights up the tiles it is scoring right now (playtest 3:
+        // players could not tell what a pact counted).
+        if (cardData != null && cardData.IsParchment && cardData.Rule != Cards.ParchmentRule.Treasure)
+        {
+            var rule = cardData.Rule;
+            var resource = cardData.Resource;
+            UI.BoardFocus.Show(PreviewKey, () => UI.ParchmentHandUI.TilesCounted(rule, resource));
+            return;
+        }
+
         if (cardData == null || !cardData.IsTerritory) return;
 
         var network = ServiceLocator.GetService<INetworkService>();

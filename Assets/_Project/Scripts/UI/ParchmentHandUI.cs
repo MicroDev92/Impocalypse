@@ -110,7 +110,7 @@ namespace UI
         /// player should go and collect, so it is the first thing the eye lands on.
         /// </summary>
         /// <summary>The local player's tiles a pact of this kind is scoring right now.</summary>
-        private static IEnumerable<TileData> TilesCounted(ParchmentRule rule, ResourceType resource)
+        public static IEnumerable<TileData> TilesCounted(ParchmentRule rule, ResourceType resource)
         {
             var grid = ServiceLocator.GetService<IGridService>();
             var network = ServiceLocator.GetService<INetworkService>();

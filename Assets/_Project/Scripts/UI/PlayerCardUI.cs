@@ -44,6 +44,7 @@ public class PlayerCardUI : MonoBehaviour
     private static readonly Color ChipIdle = new(0.24f, 0.17f, 0.14f, 1f);
     private static readonly Color ChipActive = new(0.47f, 0.29f, 0.16f, 1f);
     private static readonly Color Gold = new(1f, 0.83f, 0.42f, 1f);
+    private static readonly Color ThisRoundColor = new(0.62f, 0.86f, 0.45f, 1f);
 
     [Header("Root")]
     [SerializeField] private Image cardBackground;
@@ -67,7 +68,7 @@ public class PlayerCardUI : MonoBehaviour
     }
 
     private readonly List<Chip> _chips = new();
-    private TMP_Text _name, _score;
+    private TMP_Text _name, _score, _thisRound;
     private Image _portraitRing;
     private PlayerData _playerData;
     private Color _playerColor;
@@ -86,7 +87,7 @@ public class PlayerCardUI : MonoBehaviour
         Build(portrait);
 
         _name.text = isLocalPlayer ? $"{data.Nickname} (you)" : data.Nickname;
-        UpdateStats(0, 0, 0, 0, 0);
+        UpdateStats(0, 0, 0, 0, 0, 0);
 
         BoardFocus.Changed -= RefreshActive;
         BoardFocus.Changed += RefreshActive;
@@ -173,18 +174,21 @@ public class PlayerCardUI : MonoBehaviour
         scoreRow.anchorMin = new Vector2(1f, 0f);
         scoreRow.anchorMax = new Vector2(1f, 1f);
         scoreRow.pivot = new Vector2(1f, 0.5f);
-        scoreRow.sizeDelta = new Vector2(78f, 0f);
+        scoreRow.sizeDelta = new Vector2(112f, 0f);
         scoreRow.anchoredPosition = Vector2.zero;
         scoreRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleRight;
         IconRow.Icon(scoreRow, icons != null ? icons.infamy : null, 24f);
         _score = IconRow.Number(scoreRow, "0", IconRow.Accent, 22f);
+        // Playtest 3: the total alone hid how the round was going. The small
+        // figure is what the player's domains score if the round ended now.
+        _thisRound = IconRow.Number(scoreRow, "", IconRow.Soft, 15f);
 
         _name = IconRow.Number(top, "", IconRow.Bright, nameSize);
         var nameRect = _name.rectTransform;
         nameRect.anchorMin = Vector2.zero;
         nameRect.anchorMax = Vector2.one;
         nameRect.offsetMin = Vector2.zero;
-        nameRect.offsetMax = new Vector2(-82f, 0f);
+        nameRect.offsetMax = new Vector2(-116f, 0f);
         _name.overflowMode = TextOverflowModes.Ellipsis;
 
         // Bottom line: four chips sharing the width equally, so they always fit.
@@ -309,11 +313,16 @@ public class PlayerCardUI : MonoBehaviour
     // STATS
     // ==========================================
 
-    public void UpdateStats(int score, int territories, int wood, int carrot, int fish)
+    public void UpdateStats(int score, int territories, int wood, int carrot, int fish, int thisRound = 0)
     {
         if (_score == null || _chips.Count < 4) return; // not built yet
 
         _score.text = score.ToString();
+        if (_thisRound != null)
+        {
+            _thisRound.text = $"+{thisRound}";
+            _thisRound.color = thisRound > 0 ? ThisRoundColor : IconRow.Soft;
+        }
         _chips[0].Number.text = territories.ToString();
         _chips[1].Number.text = wood.ToString();
         _chips[2].Number.text = carrot.ToString();

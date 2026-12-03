@@ -68,7 +68,59 @@ public class TileInfoPanel : MonoBehaviour
             _eventBus.Subscribe<GamePhaseChangedEvent>(OnPhaseChanged);
         }
 
+        BuildTabs();
         ShowEmptyState();
+    }
+
+    // ---- Tabs: Card Info | History ----
+    // Playtest 3: the log and the inspector swapped places on their own and the
+    // log was hard to get back to. Now both are tabs; inspecting anything still
+    // jumps to Card Info, and History is one tap away.
+    private const int InfoTab = 0, HistoryTab = 1;
+    private const float TabHeight = 38f;
+    private UI.TabStrip _tabs;
+    private bool _hasContent;
+
+    private void BuildTabs()
+    {
+        if (contentPanel == null || emptyStatePanel == null) return;
+        var content = (RectTransform)contentPanel.transform;
+        var history = (RectTransform)emptyStatePanel.transform;
+
+        _tabs = UI.TabStrip.Create((RectTransform)transform, "SidebarTabs", new[] { "Card Info", "History" }, OpenTab);
+        var strip = _tabs.Rect;
+        strip.anchorMin = new Vector2(0f, 1f);
+        strip.anchorMax = new Vector2(1f, 1f);
+        strip.pivot = new Vector2(0.5f, 1f);
+        strip.offsetMin = new Vector2(content.offsetMin.x, content.offsetMax.y - TabHeight);
+        strip.offsetMax = new Vector2(content.offsetMax.x, content.offsetMax.y);
+
+        // Both views start under the strip.
+        float push = TabHeight + 8f;
+        content.offsetMax = new Vector2(content.offsetMax.x, content.offsetMax.y - push);
+        history.offsetMax = new Vector2(history.offsetMax.x, history.offsetMax.y - push);
+    }
+
+    private void OpenTab(int tab)
+    {
+        if (tab == InfoTab && !_hasContent) ShowInfoPlaceholder();
+        if (contentPanel != null) contentPanel.SetActive(tab == InfoTab);
+        if (emptyStatePanel != null) emptyStatePanel.SetActive(tab == HistoryTab);
+        _tabs?.Select(tab);
+    }
+
+    /// <summary>Card Info opened with nothing inspected yet: say how to fill it.</summary>
+    private void ShowInfoPlaceholder()
+    {
+        if (headerText != null) headerText.text = "Card Info";
+        if (statsContainer != null) statsContainer.SetActive(false);
+        if (tileTypeName != null) tileTypeName.text = "";
+        if (tilePreviewImage != null) tilePreviewImage.enabled = false;
+        if (descriptionText != null)
+        {
+            descriptionText.text = "Hover a card or click a tile to see what it does.";
+            descriptionText.gameObject.SetActive(true);
+        }
     }
 
     private void OnDestroy()
@@ -296,15 +348,15 @@ public class TileInfoPanel : MonoBehaviour
 
     private void ShowEmptyState()
     {
-        if (contentPanel != null) contentPanel.SetActive(false);
-        if (emptyStatePanel != null) emptyStatePanel.SetActive(true);
+        _hasContent = false;
         if (emptyStateText != null) emptyStateText.text = "Click a tile or hover a card to inspect";
+        OpenTab(HistoryTab);
     }
 
     private void ShowContent()
     {
-        if (contentPanel != null) contentPanel.SetActive(true);
-        if (emptyStatePanel != null) emptyStatePanel.SetActive(false);
+        _hasContent = true;
+        OpenTab(InfoTab);
     }
 
     private static string GetTileTypeName(TileData.TileType type)

@@ -65,6 +65,21 @@ public class PlayerSidebar : MonoBehaviour
 
         // Delay initial build to let services register
         Invoke(nameof(RebuildPlayerList), 0.1f);
+
+        // Pacts | Domains | Buildings under the players (playtest 3).
+        if (GetComponent<UI.LeftSidebarTabs>() == null)
+            gameObject.AddComponent<UI.LeftSidebarTabs>();
+    }
+
+    // "This round" moves with every claim and building, some of which raise no
+    // event this panel hears; a light poll keeps it honest.
+    private float _nextPoll;
+
+    private void Update()
+    {
+        if (Time.unscaledTime < _nextPoll) return;
+        _nextPoll = Time.unscaledTime + 1f;
+        RefreshAllStats();
     }
 
     private void OnDestroy()
@@ -207,7 +222,12 @@ public class PlayerSidebar : MonoBehaviour
         else if (resourceService != null)
             score = resourceService.GetPlayerScore(actorNumber);
 
-        cardUI.UpdateStats(score, territories, wood, carrot, fish);
+        // What this player's domains would score if the round ended now.
+        int thisRound = gridService != null
+            ? System.Linq.Enumerable.Sum(Scoring.FiefCalculator.CalculateFiefs(actorNumber, gridService), f => f.Score)
+            : 0;
+
+        cardUI.UpdateStats(score, territories, wood, carrot, fish, thisRound);
     }
 
 }

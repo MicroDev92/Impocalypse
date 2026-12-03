@@ -27,6 +27,9 @@ namespace Construction
         [Tooltip("Same art the draft hand uses, so a building looks identical in hand and while constructing.")]
         [SerializeField] private CardArtSet cardArt = new CardArtSet();
 
+        /// <summary>The building art, shared with the sidebar's buildings list.</summary>
+        public CardArtSet CardArt => cardArt;
+
         [Header("UI References")]
         [SerializeField] private Transform cityCardContainer;
         [SerializeField] private GameObject cityCardButtonPrefab;

@@ -63,9 +63,9 @@ public static class GameLexicon
     public static string Building(BuildingKind b) => b switch
     {
         BuildingKind.City => "Citadel",
-        BuildingKind.CommonFarm => "Farm",
+        BuildingKind.CommonFarm => AltarName,
         BuildingKind.SpecialFarm => "Refinery",
-        BuildingKind.Market => "Bazaar",
+        BuildingKind.Market => AltarName,
         BuildingKind.Camp => "Warcamp",
         _ => ""
     };
@@ -101,9 +101,9 @@ public static class GameLexicon
         {
             return card.Farm switch
             {
-                FarmKind.Market => MarketName,
+                FarmKind.Market => $"{AltarName}: any resource",
                 FarmKind.Special => $"Refinery: {Resource(card.Resource)}",
-                _ => $"Farm: {Resource(card.Resource)}"
+                _ => $"{AltarName}: {Resource(card.Resource)}"
             };
         }
         return card.ToString();
@@ -145,9 +145,9 @@ public static class GameLexicon
         {
             return card.Farm switch
             {
-                FarmKind.Market => "Build on an owned tile with no resource. Counts as whichever common resource its Domain is missing.",
+                FarmKind.Market => $"Build on an owned tile that produces nothing. Conjures whichever common resource ({Resource(ResourceType.Wood)}, {Resource(ResourceType.Fish)} or {Resource(ResourceType.Carrot)}) its Domain is missing - nothing, if it already has all three.",
                 FarmKind.Special => $"Build on an owned {TerrainShort(card.AllowedTerrain)} tile. Refines it into {Resource(card.Resource)}, a luxury, added to that Domain. Luxuries count toward Wealth like any other resource.",
-                _ => $"Build on an owned tile that produces nothing. Adds {Resource(card.Resource)} to that Domain."
+                _ => $"Build on an owned tile that produces nothing. Conjures {Resource(card.Resource)} there, adding it to that Domain."
             };
         }
 
@@ -163,7 +163,7 @@ public static class GameLexicon
                 // A luxury only ever comes from a Refinery, so "tiles (farms count too)" was wrong for it.
                 ParchmentRule.PerResource => ResourceTypes.IsSpecial(card.Resource)
                     ? $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} you own (each {Building(BuildingKind.SpecialFarm)} makes one).\n{when}"
-                    : $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own (farms count too).\n{when}",
+                    : $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own ({AltarName}s count too).\n{when}",
                 ParchmentRule.PerFief => $"+{card.Amount} {ScoreName} for every {FiefName} you control.\n{when}",
                 ParchmentRule.LargestFief => $"+{card.Amount} {ScoreName} for every tile in your biggest {FiefName}.\n{when}",
                 ParchmentRule.PerCity => $"+{card.Amount} {ScoreName} for every {CityName} you build.\n{when}",
@@ -177,7 +177,9 @@ public static class GameLexicon
     public const string CityName = "Citadel";
     public const string SkyTowerName = "Hellgate";
     public const string CampName = "Warcamp";
-    public const string MarketName = "Bazaar";
+    // The bazaar became an Altar of any resource (playtest 3: one name fewer).
+    public const string AltarName = "Altar";
+    public const string MarketName = AltarName;
     public const string BlightName = "Blight";
 
     // ---- Treasures ----

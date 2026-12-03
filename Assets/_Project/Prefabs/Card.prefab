@@ -253,10 +253,13 @@ MonoBehaviour:
     citadel2: {fileID: 21300000, guid: efb8cdcc02f179242a63a1a37cac578d, type: 3}
     farm: {fileID: 21300000, guid: 3ac82788f3542ca4d8764c102018b16e, type: 3}
     bazaar: {fileID: 21300000, guid: ada88aa439911204899a3ba3172cf27c, type: 3}
+    altar: {fileID: 21300000, guid: 9e238988e6c1c1e4aa77c73932fe588e, type: 3}
+    refinery: {fileID: 21300000, guid: f811ff9739a96964e8324662b3959fcf, type: 3}
     warcamp: {fileID: 21300000, guid: 0549ba35c9ae60f4fb806169e33e0077, type: 3}
     hellgate: {fileID: 21300000, guid: d5b5db00f7cc1d847bc98f029f3634be, type: 3}
     pact: {fileID: 21300000, guid: c404db8828bd1194999b5aff9fc5ba34, type: 3}
     provisions: {fileID: 21300000, guid: 4b4d9e9c5aeaa184398da2298534381c, type: 3}
+    blight: {fileID: 0}
   hoverScale: 1.1
   hoverLift: 20
   hoverLerpSpeed: 10

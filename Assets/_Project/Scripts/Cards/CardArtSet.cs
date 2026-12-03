@@ -20,8 +20,14 @@ namespace Cards
         public Sprite citadel1;
         [Tooltip("Strength 2: two towers.")]
         public Sprite citadel2;
+        [Tooltip("Old common-farm art; fallback when Altar is empty.")]
         public Sprite farm;
+        [Tooltip("Old bazaar art; no longer used (the bazaar is an Altar of any resource).")]
         public Sprite bazaar;
+        [Tooltip("Altar: the common farm and the any-resource one (playtest 3).")]
+        public Sprite altar;
+        [Tooltip("Refinery: the luxury farm.")]
+        public Sprite refinery;
         public Sprite warcamp;
         public Sprite hellgate;
         public Sprite pact;
@@ -39,7 +45,11 @@ namespace Cards
                 Sprite byStrength = (int)card.Strength switch { 1 => citadel1, 2 => citadel2, _ => citadel };
                 return byStrength != null ? byStrength : citadel;
             }
-            if (card.IsFarm) return card.Farm == FarmKind.Market ? bazaar : farm;
+            if (card.IsFarm)
+            {
+                if (card.Farm == FarmKind.Special && refinery != null) return refinery;
+                return altar != null ? altar : farm;
+            }
             if (card.IsCamp) return warcamp;
             if (card.IsSkyTower) return hellgate;
             // Treasures are not pacts and must not look like one: each has its own

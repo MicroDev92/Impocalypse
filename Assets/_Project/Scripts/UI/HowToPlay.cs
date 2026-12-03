@@ -172,7 +172,7 @@ namespace UI
             y = Step(panel, icons != null ? icons.tile : null, "1  DRAFT",
                      "Pick 2 cards from your hand and pass the rest on. Repeat until every hand is empty.", leftX, y, colW);
             y = Step(panel, icons != null ? icons.strength : null, "2  BUILD",
-                     "Place the citadels, farms and other buildings you drafted on tiles you own.", leftX, y, colW);
+                     "Place the citadels, altars and other buildings you drafted on tiles you own.", leftX, y, colW);
             y = Step(panel, icons != null ? icons.infamy : null, "3  SCORE",
                      "Every domain scores. Watch the totals add up, then the next round begins.", leftX, y, colW);
             y = Step(panel, icons != null ? icons.blight : null, "BLIGHT",

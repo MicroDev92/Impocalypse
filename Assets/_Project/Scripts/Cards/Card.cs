@@ -374,44 +374,9 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         UpdatePactFormula();
     }
 
-    // ---- Pact formula ----
-    // A pact card is the pact art plus "+2 / [what it counts]" - no words
-    // (playtest 3: "Pact +2 each" under a citadel picture read as a citadel).
-    private RectTransform _formula;
-
-    private void UpdatePactFormula()
-    {
-        bool isPact = cardData != null && cardData.IsParchment && cardData.Rule != Cards.ParchmentRule.Treasure;
-        var subject = isPact ? CardArtSet.PactSubject(cardData) : null;
-
-        if (subject == null || label == null)
-        {
-            if (_formula != null) _formula.gameObject.SetActive(false);
-            if (label != null) label.enabled = true;
-            return;
-        }
-
-        if (_formula != null) Destroy(_formula.gameObject);
-        _formula = UI.IconRow.Create(label.transform.parent, label.rectTransform.rect.height, 0f);
-        _formula.name = "PactFormula";
-        var src = label.rectTransform;
-        _formula.anchorMin = src.anchorMin;
-        _formula.anchorMax = src.anchorMax;
-        _formula.pivot = src.pivot;
-        _formula.anchoredPosition = src.anchoredPosition;
-        _formula.sizeDelta = src.sizeDelta;
-        _formula.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
-        Destroy(_formula.GetComponent<LayoutElement>());
-
-        var color = label.color;
-        // Kept narrow (about 55 of the label's 67 units): in a full hand the
-        // next card overlaps this one's right edge.
-        UI.IconRow.Number(_formula, $"+{cardData.Amount}", color, 21f);
-        UI.IconRow.Number(_formula, "/", color, 16f);
-        UI.IconRow.Icon(_formula, subject, 24f);
-
-        label.enabled = false;
-    }
+    // ---- Formula ----
+    // Pacts, Altars and Refineries show "+N / [icon]" instead of words (see CardFormula).
+    private void UpdatePactFormula() => CardFormula.Apply(label, cardData);
 
     // ---- Resource band ----
     // A coloured strip across the top of the card in its resource's colour, so
@@ -482,9 +447,10 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         return data.Farm switch
         {
-            FarmKind.Market => GameLexicon.MarketName,
-            FarmKind.Special => $"{GameLexicon.ResourceShort(data.Resource)}\non {GameLexicon.TerrainShort(data.AllowedTerrain)}",
-            _ => GameLexicon.ResourceShort(data.Resource) // art says "farm"; the inspector says "adds"
+            // Fallback text only: the formula row ("+ [icon]") normally replaces it.
+            FarmKind.Market => "+Any",
+            FarmKind.Special => $"+{GameLexicon.ResourceShort(data.Resource)}",
+            _ => $"+{GameLexicon.ResourceShort(data.Resource)}"
         };
     }
 
@@ -543,8 +509,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (button != null) button.interactable = true;
         if (thumbnail != null) { thumbnail.sprite = null; thumbnail.gameObject.SetActive(false); }
         if (_band != null) _band.gameObject.SetActive(false);
-        if (_formula != null) _formula.gameObject.SetActive(false);
-        if (label != null) label.enabled = true;
+        if (label != null) CardFormula.Apply(label, null);
 
         if (resourceIcon != null)
         {

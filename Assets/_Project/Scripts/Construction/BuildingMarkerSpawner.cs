@@ -48,6 +48,10 @@ public class BuildingMarkerSpawner : MonoBehaviour
     [SerializeField] private Sprite citadelStrength2Sprite;
     [SerializeField] private Sprite farmSprite;
     [SerializeField] private Sprite bazaarSprite;
+    [Tooltip("Altar: common farms and the any-resource one. Falls back to the farm sprite.")]
+    [SerializeField] private Sprite altarSprite;
+    [Tooltip("Refinery: luxury farms. Falls back to the farm sprite.")]
+    [SerializeField] private Sprite refinerySprite;
     [SerializeField] private Sprite warcampSprite;
     [SerializeField] private Sprite hellgateSprite;
 
@@ -144,9 +148,9 @@ public class BuildingMarkerSpawner : MonoBehaviour
     private Sprite SpriteForBuilding(TileData tile) => tile.Building switch
     {
         BuildingKind.City => CitadelSprite(tile.BuildingStrength),
-        BuildingKind.CommonFarm => farmSprite,
-        BuildingKind.SpecialFarm => farmSprite,
-        BuildingKind.Market => bazaarSprite,
+        BuildingKind.CommonFarm => altarSprite != null ? altarSprite : farmSprite,
+        BuildingKind.SpecialFarm => refinerySprite != null ? refinerySprite : farmSprite,
+        BuildingKind.Market => altarSprite != null ? altarSprite : bazaarSprite,
         BuildingKind.Camp => warcampSprite,
         _ => null
     };

@@ -115,7 +115,7 @@ namespace UI
             IconRow.Number(row, Label(card), IconRow.Bright, 18f);
 
             // Farms and refineries end with the resource they add.
-            if (card.IsFarm && card.Farm != FarmKind.Market && UIIconSet.Instance != null)
+            if (card.IsFarm && UIIconSet.Instance != null)
                 IconRow.Icon(row, UIIconSet.Instance.Resource(card.Resource), 24f);
 
             var hit = row.gameObject.AddComponent<Image>();
@@ -132,9 +132,9 @@ namespace UI
             {
                 return card.Farm switch
                 {
-                    FarmKind.Market => GameLexicon.MarketName,
+                    FarmKind.Market => $"{GameLexicon.AltarName}: any",
                     FarmKind.Special => $"{GameLexicon.Building(BuildingKind.SpecialFarm)}: {GameLexicon.Resource(card.Resource)}",
-                    _ => $"Farm: {GameLexicon.Resource(card.Resource)}"
+                    _ => $"{GameLexicon.AltarName}: {GameLexicon.Resource(card.Resource)}"
                 };
             }
             if (card.IsCamp) return $"{GameLexicon.CampName} #{card.Amount}";

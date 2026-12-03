@@ -218,6 +218,8 @@ namespace Construction
                 label.text = stackCount > 1
                     ? BuildingFaceLabel(card) + "\n×" + stackCount
                     : BuildingFaceLabel(card);
+                // Altars and Refineries show "+ [icon]" like in the hand.
+                CardFormula.Apply(label, card, stackCount > 1 ? "×" + stackCount : null);
             }
             
             // If it has a Card script, disable it so it doesn't fight our UI logic
@@ -434,9 +436,9 @@ namespace Construction
             {
                 return card.Farm switch
                 {
-                    FarmKind.Market => $"{GameLexicon.MarketName} (any resource)",
+                    FarmKind.Market => $"{GameLexicon.AltarName}: any resource you lack",
                     FarmKind.Special => $"Refinery: {GameLexicon.Resource(card.Resource)} (on {GameLexicon.TerrainShort(card.AllowedTerrain)})",
-                    _ => $"Farm: +{GameLexicon.Resource(card.Resource)}"
+                    _ => $"{GameLexicon.AltarName}: +{GameLexicon.Resource(card.Resource)}"
                 };
             }
             return "Building";

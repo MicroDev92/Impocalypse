@@ -221,8 +221,8 @@ namespace UI
             {
                 case BuildingKind.City: return evt.Strength > 0 ? $"Citadel {evt.Strength}" : "a Citadel";
                 case BuildingKind.CommonFarm:
-                case BuildingKind.SpecialFarm: return "a Farm";
-                case BuildingKind.Market: return "a Bazaar";
+                case BuildingKind.Market: return "an Altar";
+                case BuildingKind.SpecialFarm: return "a Refinery";
                 case BuildingKind.Camp: return "a Warcamp";
                 default: return tile.HasSkyLink ? "a Hellgate" : "a building";
             }

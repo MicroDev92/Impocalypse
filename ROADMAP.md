@@ -361,7 +361,57 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-11-29 (end of session) - start here next time.**
+> **Bookmark 2026-12-04 (end of session) - start here next time.**
+> Playtest 3 (Aleksa + 2 friends, full game) said: too many names, nobody knew what went
+> where; too many pacts (a friend scored 182 from pacts alone); drafted buildings vanished
+> until the build phase. Answered in two packages, all committed locally (not pushed);
+> Vercel has everything up to d5a05fb, the build-bar fixes (d9bd26e) are not deployed yet.
+> - **Package 1 - names and art:** resources are Cinders (Cinder Mine), Souls (Styx),
+>   Heartbeets (Heartbeet Patch); luxuries Hellfire / Ectoplasm / Bloodwine. Internal ids
+>   unchanged (Wood/Carrot/Fish/Special_A-C). New ArtGen tiles + icons (resources.js),
+>   thicker outline on icons/buildings (thickenOutline). Card resource bands (Cinders
+>   #F07A2A, Souls #3FB79F, Heartbeets #A8264A; a luxury takes its terrain's colour).
+> - **Altar / Refinery:** Farm and Bazaar merged into the **Altar** (conjures a resource onto
+>   barren ground; the any-resource Altar is the old Bazaar). Refinery = luxury farm, own
+>   cauldron art (altar.js). Board markers show a resource badge in the tile corner.
+>   Decided: the any-Altar counts toward **Wealth only, not pacts** (unlike Bunny Kingdom).
+>   TODO: say so in Card Info, plus "Currently: X" when you click the tile.
+> - **Word-free cards (CardFormula):** pacts "+2 / [icon]", Altar "+ [resource]",
+>   Refinery "+ [luxury]", Treasure "+N" with its item. Same in hand and build bar.
+> - **Package 2 - readability:** left sidebar tabs Pacts | Domains | Buildings with counts
+>   (players always on top); new Buildings panel; player cards show "+X" this round; right
+>   sidebar tabs Card Info | History; pact hover lights the counted tiles; sidebar rows
+>   preview on hover, click pins.
+> - **Fixes:** menu clicks while Photon is still connecting are queued (was stuck on
+>   "Creating game..."); build bar: selecting a building shows Card Info, second click
+>   un-selects; Provisions shows the drawing player a centre banner of what they drew
+>   (host + remote via NetworkEventCodes.ProvisionsDrawn); banners queue.
+>
+> **NEXT: pacts become the Seven Sins (decided 2026-12-04).** Cause of the 182: 28 pacts,
+> mostly duplicates that stack (+2,+2,+3 Cinders on 15 tiles = 105) with up to x3 per tile.
+> Bunny Kingdom's missions are all unique; ours should be too, and themed. Rules:
+> every pact unique, no single pact worth much more than ~20, keep 37 parchments (hand
+> size is derived from the deck). The sin is carried by its ICON, no extra colours.
+> - Greed: +3 per distinct resource across your domains | Hoard: +6 per luxury
+> - Gluttony: +1 per tile in your biggest domain | Insatiable: +12 for 25+ tiles
+> - Pride: +4 per Strength-3 citadel | Vanity: +12 if your strongest domain has Str 6+
+> - Sloth: +1 per own tile with no resource and no building | Idle Hands: +3 per building
+>   never built (watch it: rewards not building)
+> - Wrath: +3 per opponent tile you blighted | Raider: +4 per Warcamp tile held at the end
+> - Envy: +1 per own tile bordering an opponent | Covet: +6 per opponent you out-tile
+>   (watch it: 18 in a 4-player game, favours the leader)
+> - Lust: +5 per Hellgate built | Temptation: +3 per domain touching the Styx
+> - Themed resource pacts: Ash Eater / Soul Collector / Heart Harvester, +1 per tile
+> - Devil's bargains: Blood Contract +18, -3 per domain without a citadel; Soul Mortgage
+>   +20, -2 per Souls tile; Infernal Lease +15, -1 per tile outside your biggest domain
+> - Fill to 37: 9 Treasures + 5 more Treasures + a third pact for 3 of the sins.
+> Steps: (1) comparison sheet of the sin icons + card mock-ups (ArtGen, started
+> 2026-12-04, Tools/ArtGen/sins.js) -> Aleksa approves; (2) scoring rules in
+> ParchmentEvaluator (Wrath and Idle Hands need tracking during the game), texts, hover
+> highlights; (3) Editor test, build, playtest with the friends and screenshot the final
+> scores. After that: tile animations (Styx prototype), Any-Altar texts.
+
+> **Bookmark 2026-11-29 (end of session)**
 > Done today, all live at https://impocalypse.vercel.app and in Build/Impocalypse-WebBuild.zip
 > for itch (HEAD 0e10799, not pushed):
 > - Hosting on Vercel (Tools/Deploy: `python -I Tools/Deploy/deploy.py --prod` after a

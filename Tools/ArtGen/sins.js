@@ -361,3 +361,163 @@ async function previewMedallions() {
   await saveCanvas(sheet, '_sins_medallions.png');
   document.title = 'MED DONE';
 }
+
+// ---- v3 (2026-12-04), after a ChatGPT critique: simpler, bigger, distinct ----
+Object.assign(SIN_ICONS, {
+  greed(ctx) {                          // a clawed hand clutching one big coin
+    ink(ctx, circle(140, 104, 82), IC.gold);
+    ink(ctx, circle(140, 104, 54), IC.goldLo, 10);
+    ink(ctx, poly([[122, 92], [128, 64], [134, 92]]), IC.goldHi, 7);
+    ink(ctx, poly([[146, 92], [152, 64], [158, 92]]), IC.goldHi, 7);
+    ink(ctx, rrect(118, 90, 44, 36, 14), IC.goldHi, 7);
+    const skin = '#8E4FA0';
+    ink(ctx, c => { c.moveTo(30, 250); c.bezierCurveTo(20, 200, 50, 160, 96, 160); c.lineTo(200, 170); c.bezierCurveTo(230, 190, 220, 240, 190, 250); c.closePath(); }, skin);
+    [[86, 168], [122, 162], [158, 164], [192, 174]].forEach(([x, y]) => {
+      finger(ctx, [[x, y + 30], [x - 2, y - 2], [x + 6, y - 30]], 24, skin);
+      ink(ctx, poly([[x - 4, y - 30], [x + 18, y - 34], [x + 8, y - 60]]), IC.bone, 8);
+    });
+    finger(ctx, [[44, 210], [40, 160], [64, 128]], 26, skin);               // thumb
+    ink(ctx, poly([[56, 126], [78, 120], [72, 98]]), IC.bone, 8);
+  },
+  gluttony(ctx) {                       // a big maw: four big teeth, tongue lolling out
+    ink(ctx, ellipse(128, 120, 108, 92), SC.blood);
+    ink(ctx, ellipse(128, 132, 74, 52), '#2A080E', 0);
+    [[84, 84], [114, 82], [144, 82], [174, 84]].forEach(([x, y]) => ink(ctx, poly([[x - 16, y], [x + 16, y], [x, y + 40]]), IC.bone, 9));
+    [[100, 182], [156, 182]].forEach(([x, y]) => ink(ctx, poly([[x - 16, y], [x + 16, y], [x, y - 34]]), IC.bone, 9));
+    ink(ctx, c => { c.moveTo(104, 160); c.bezierCurveTo(100, 240, 156, 250, 158, 196); c.lineTo(150, 160); c.closePath(); }, '#F27A9A');
+    line(ctx, [[128, 170], [132, 222]], '#C24A6E', 8);
+  },
+  pride(ctx) {                          // the horned crown, bigger
+    ctx.save(); ctx.translate(128, 132); ctx.scale(1.12, 1.12); ctx.translate(-128, -132);
+    ink(ctx, poly([[40, 196], [40, 96], [86, 140], [128, 70], [170, 140], [216, 96], [216, 196]]), IC.gold);
+    ink(ctx, rrect(36, 186, 184, 36, 12), IC.goldLo);
+    ink(ctx, c => { c.moveTo(52, 104); c.quadraticCurveTo(22, 64, 44, 30); c.quadraticCurveTo(52, 72, 74, 92); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => { c.moveTo(204, 104); c.quadraticCurveTo(234, 64, 212, 30); c.quadraticCurveTo(204, 72, 182, 92); c.closePath(); }, IC.bone, 10);
+    ink(ctx, circle(128, 152, 22), SC.blood, 10);
+    ctx.restore();
+  },
+  sloth(ctx) {                          // a half-shut eye under a heavy lid, one big Z
+    ink(ctx, c => { c.moveTo(24, 160); c.quadraticCurveTo(128, 236, 232, 160); c.closePath(); }, IC.bone);
+    ink(ctx, c => { c.moveTo(88, 166); c.arc(128, 166, 40, Math.PI, 0, true); c.closePath(); }, SC.sloth, 10);
+    ink(ctx, c => { c.moveTo(24, 160); c.quadraticCurveTo(128, 60, 232, 160); c.quadraticCurveTo(128, 150, 24, 160); c.closePath(); }, SC.slothLo);
+    line(ctx, [[36, 160], [128, 154], [220, 160]], INK, 12);
+    ink(ctx, poly([[150, 22], [222, 22], [222, 40], [180, 82], [224, 82], [224, 102], [148, 102], [148, 84], [190, 42], [150, 42]]), SC.slothHi, 10);
+  },
+  wrath(ctx) {                          // horned skull, one calm flame shape behind
+    ink(ctx, c => {
+      c.moveTo(46, 236); c.bezierCurveTo(10, 170, 44, 110, 70, 60);
+      c.bezierCurveTo(88, 92, 100, 70, 128, 14); c.bezierCurveTo(156, 70, 168, 92, 186, 60);
+      c.bezierCurveTo(212, 110, 246, 170, 210, 236); c.closePath();
+    }, IC.ember);
+    ink(ctx, c => { c.moveTo(76, 100); c.quadraticCurveTo(44, 64, 58, 32); c.quadraticCurveTo(72, 70, 98, 86); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => { c.moveTo(180, 100); c.quadraticCurveTo(212, 64, 198, 32); c.quadraticCurveTo(184, 70, 158, 86); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => {
+      c.moveTo(62, 144); c.bezierCurveTo(62, 74, 194, 74, 194, 144);
+      c.bezierCurveTo(194, 178, 178, 188, 170, 198); c.lineTo(170, 226); c.lineTo(86, 226); c.lineTo(86, 198);
+      c.bezierCurveTo(78, 188, 62, 178, 62, 144); c.closePath();
+    }, IC.bone);
+    ink(ctx, poly([[80, 132], [122, 150], [114, 172], [86, 164]]), SC.blood, 10);
+    ink(ctx, poly([[176, 132], [134, 150], [142, 172], [170, 164]]), SC.blood, 10);
+    line(ctx, [[96, 212], [160, 212]], INK, 9);
+    line(ctx, [[128, 200], [128, 224]], INK, 8);
+  },
+  lust(ctx) {                           // horned heart, short thick tail
+    line(ctx, [[160, 206], [198, 222]], INK, 30);
+    line(ctx, [[160, 206], [198, 222]], SC.lustLo, 14);
+    ink(ctx, poly([[190, 206], [226, 222], [196, 240]]), SC.lustLo, 10);
+    ink(ctx, c => { c.moveTo(78, 62); c.quadraticCurveTo(58, 28, 70, 10); c.quadraticCurveTo(88, 34, 98, 54); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => { c.moveTo(178, 62); c.quadraticCurveTo(198, 28, 186, 10); c.quadraticCurveTo(168, 34, 158, 54); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => {
+      c.moveTo(128, 226); c.bezierCurveTo(16, 160, 16, 50, 84, 48);
+      c.bezierCurveTo(108, 46, 122, 60, 128, 80); c.bezierCurveTo(134, 60, 148, 46, 172, 48);
+      c.bezierCurveTo(240, 50, 240, 160, 128, 226); c.closePath();
+    }, SC.lust);
+    ink(ctx, ellipse(84, 96, 18, 12, -0.6), SC.lustHi, 0);
+  },
+  bargain(ctx) {                        // the contract: two lines of writing, one big seal
+    ink(ctx, rrect(40, 28, 150, 200, 18), IC.paper);
+    line(ctx, [[68, 76], [160, 76]], IC.paperLo, 14);
+    line(ctx, [[68, 116], [140, 116]], IC.paperLo, 14);
+    ink(ctx, circle(172, 186, 50), SC.blood);
+    ink(ctx, poly([[150, 176], [158, 148], [166, 176]]), IC.bone, 7);
+    ink(ctx, poly([[178, 176], [186, 148], [194, 176]]), IC.bone, 7);
+  },
+});
+
+// Thinner rim, bigger sin.
+renderMedallion = function (name) {
+  const c = newCanvas(256);
+  const ctx = c.getContext('2d');
+  ink(ctx, circle(128, 128, 114), MED.rim, 10);
+  ctx.save();
+  ctx.beginPath(); circle(128, 128, 102)(ctx); ctx.clip();
+  ctx.fillStyle = MED.disc; ctx.fillRect(0, 0, 256, 256);
+  fillEllipse(ctx, 96, 84, 74, 48, MED.discHi, -0.5);
+  ctx.restore();
+  const sin = newCanvas(256);
+  SIN_ICONS[name](sin.getContext('2d'));
+  ctx.drawImage(thickenOutline(sin, 6), 128 - 98, 128 - 98, 196, 196);
+  return thickenOutline(c, 6);
+};
+
+async function previewMedallionsV3() {
+  const names = ['greed', 'gluttony', 'pride', 'sloth', 'wrath', 'envy', 'lust', 'bargain'];
+  const labels = ['Greed', 'Gluttony', 'Pride', 'Sloth', 'Wrath', 'Envy', 'Lust', 'Bargain'];
+  const W = 2000, H = 1180;
+  const sheet = newCanvas(W, H);
+  const g = sheet.getContext('2d');
+  g.fillStyle = '#1E1310'; g.fillRect(0, 0, W, H);
+  const font = px => `${px}px "Luckiest Guy", "Arial Black", sans-serif`;
+  const text = (s, x, y, px, col = '#F5E8D2', align = 'left') => { g.font = font(px); g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y); };
+  text('SINS v3: SIMPLER, BIGGER, THINNER RIM', 60, 70, 40, '#F07A2A');
+  names.forEach((n, i) => {
+    const x = 60 + i * 240;
+    g.drawImage(mipDown(renderMedallion(n), 200), x, 100);
+    text(labels[i], x + 100, 340, 26, '#F5E8D2', 'center');
+    g.fillStyle = '#2A1C17'; g.fillRect(x + 10, 370, 180, 64);
+    [[48, 18], [32, 82], [24, 132]].forEach(([s, dx]) => g.drawImage(mipDown(renderMedallion(n), s), x + 10 + dx, 370 + (64 - s) / 2));
+  });
+  text('in-game sizes: 48 / 32 / 24 px', 60, 470, 22, '#D8B79B');
+
+  const formulaOn = (cg, lead, icon, slash) => {
+    cg.fillStyle = '#3A2418'; cg.textAlign = 'left';
+    cg.font = font(100); const wp = cg.measureText(lead).width;
+    cg.font = font(66); const ws = slash ? cg.measureText('/').width + 8 : 0;
+    const is = 124;
+    let cx = (CARD.w - (wp + ws + (icon ? is + 8 : 0))) / 2;
+    cg.font = font(100); cg.fillText(lead, cx, 612); cx += wp + 4;
+    if (slash) { cg.font = font(66); cg.fillText('/', cx, 600); cx += ws; }
+    if (icon) cg.drawImage(mipDown(thickenOutline(renderIcon(icon), 6), is), cx + 4, 512);
+  };
+  const pactCard = (n, lead, icon) => {
+    const c = newCanvas(CARD.w, CARD.h); const cg = c.getContext('2d');
+    drawCardFrame(cg);
+    cg.save(); cg.beginPath(); rrect(52, 52, CARD.w - 104, CARD.h - 104, 26)(cg); cg.clip();
+    cg.globalCompositeOperation = 'multiply'; cg.fillStyle = '#C98A80'; cg.fillRect(0, 0, CARD.w, CARD.h);   // muted reddish parchment
+    cg.restore();
+    ink(cg, rrect(74, 480, CARD.w - 148, 170, 30), '#F6E7C4', 10);              // cream strip behind the formula
+    cg.drawImage(mipDown(renderMedallion(n), 300), (CARD.w - 300) / 2, 110);
+    formulaOn(cg, lead, icon, true);
+    return c;
+  };
+  const plainCard = (art, lead, icon) => {
+    const c = newCanvas(CARD.w, CARD.h); const cg = c.getContext('2d');
+    drawCardFrame(cg);
+    cg.drawImage(mipDown(art, 268), (CARD.w - 268) / 2, 130);
+    formulaOn(cg, lead, icon, false);
+    return c;
+  };
+  const pacts = [['greed', '+3', 'any'], ['gluttony', '+1', 'tile'], ['sloth', '+1', 'tile'], ['envy', '+1', 'tile'], ['wrath', '+3', 'blight'], ['lust', '+5', 'domain']];
+  const others = [plainCard(renderBuilding('altar'), '+', 'heartbeets'), plainCard(mipDown(thickenOutline(renderIcon('charons_coin'), 6), 256), '+3', null), plainCard(renderBuilding('citadel2'), 'Str 2', null)];
+  text('PACTS (B: REDDISH PARCHMENT + CREAM STRIP)', 60, 540, 28, '#D8B79B');
+  const s = 0.42;
+  pacts.forEach(([n, lead, icon], i) => g.drawImage(pactCard(n, lead, icon), 60 + i * 230, 570, CARD.w * s, CARD.h * s));
+  text('vs  ALTAR / TREASURE / CITADEL', 1460, 540, 28, '#D8B79B');
+  others.forEach((c, i) => g.drawImage(c, 1460 + (i % 2) * 230, 570 + Math.floor(i / 2) * 0, CARD.w * s * (i < 2 ? 1 : 0), CARD.h * s * (i < 2 ? 1 : 0)));
+  // a mixed hand, as it would sit in the game
+  text('A MIXED HAND', 60, 940, 28, '#D8B79B');
+  const hand = [pactCard('envy', '+1', 'tile'), others[0], pactCard('pride', '+4', 'strength'), others[1], others[2], pactCard('bargain', '+18', null), pactCard('wrath', '+3', 'blight')];
+  hand.forEach((c, i) => g.drawImage(c, 60 + i * 130, 960, CARD.w * 0.24, CARD.h * 0.24));
+  await saveCanvas(sheet, '_sins_v3.png');
+  document.title = 'V3 DONE';
+}

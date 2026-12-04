@@ -521,3 +521,65 @@ async function previewMedallionsV3() {
   await saveCanvas(sheet, '_sins_v3.png');
   document.title = 'V3 DONE';
 }
+
+// ---- v4 (2026-12-04): Greed, Pride, Sloth ----
+Object.assign(SIN_ICONS, {
+  greed(ctx) {                          // a big clawed hand closing over a coin: the coin still shows
+    ink(ctx, circle(116, 148, 84), IC.gold);
+    ink(ctx, circle(116, 148, 56), IC.goldLo, 10);
+    ink(ctx, poly([[98, 136], [104, 108], [110, 136]]), IC.goldHi, 7);
+    ink(ctx, poly([[122, 136], [128, 108], [134, 136]]), IC.goldHi, 7);
+    ink(ctx, rrect(94, 134, 44, 34, 12), IC.goldHi, 7);
+    line(ctx, [[58, 110], [78, 90]], IC.goldHi, 12);
+    // the hand reaches down from the top right; three talons hook over the coin's rim
+    const skin = '#8E4FA0';
+    ink(ctx, c => { c.moveTo(150, 4); c.bezierCurveTo(250, 0, 256, 80, 222, 110); c.lineTo(150, 80); c.closePath(); }, skin);
+    [[156, 70, 120, 66], [190, 92, 168, 104], [218, 108, 210, 140]].forEach(([x, y, tx, ty]) => {
+      finger(ctx, [[x + 10, y - 20], [x, y], [(x + tx) / 2, (y + ty) / 2]], 22, skin);
+      ink(ctx, poly([[(x + tx) / 2 - 10, (y + ty) / 2 - 4], [(x + tx) / 2 + 10, (y + ty) / 2 + 4], [tx, ty + 16]]), IC.bone, 8);
+    });
+  },
+  pride(ctx) {                          // the horned crown, sized to stay inside the seal
+    ctx.save(); ctx.translate(128, 136); ctx.scale(0.86, 0.86); ctx.translate(-128, -136);
+    ink(ctx, poly([[40, 200], [40, 100], [86, 144], [128, 74], [170, 144], [216, 100], [216, 200]]), IC.gold);
+    ink(ctx, rrect(36, 190, 184, 36, 12), IC.goldLo);
+    ink(ctx, c => { c.moveTo(52, 108); c.quadraticCurveTo(24, 70, 44, 38); c.quadraticCurveTo(52, 76, 74, 96); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => { c.moveTo(204, 108); c.quadraticCurveTo(232, 70, 212, 38); c.quadraticCurveTo(204, 76, 182, 96); c.closePath(); }, IC.bone, 10);
+    ink(ctx, circle(128, 156, 22), SC.blood, 10);
+    line(ctx, [[60, 180], [100, 180]], IC.goldHi, 9);
+    ctx.restore();
+  },
+  sloth(ctx) {                          // a whole eye, the lid sagging over its top half, one big Z
+    ink(ctx, c => { c.moveTo(24, 150); c.quadraticCurveTo(128, 50, 232, 150); c.quadraticCurveTo(128, 240, 24, 150); c.closePath(); }, IC.bone);
+    ink(ctx, circle(128, 160, 42), SC.sloth, 10);
+    ink(ctx, circle(128, 166, 16), INK, 0);
+    // eyelid: the upper half of the eye, closed down to just above the pupil
+    ink(ctx, c => { c.moveTo(24, 150); c.quadraticCurveTo(128, 50, 232, 150); c.quadraticCurveTo(128, 132, 24, 150); c.closePath(); }, '#C9A0B0');
+    line(ctx, [[30, 150], [128, 140], [226, 150]], INK, 12);
+    ink(ctx, poly([[160, 10], [228, 10], [228, 28], [188, 66], [230, 66], [230, 84], [158, 84], [158, 66], [198, 28], [160, 28]]), SC.slothHi, 10);
+  },
+});
+
+async function previewSinsV4() {
+  const names = ['greed', 'pride', 'sloth'];
+  const W = 1500, H = 760;
+  const sheet = newCanvas(W, H);
+  const g = sheet.getContext('2d');
+  g.fillStyle = '#1E1310'; g.fillRect(0, 0, W, H);
+  const font = px => `${px}px "Luckiest Guy", "Arial Black", sans-serif`;
+  const text = (s, x, y, px, col = '#F5E8D2', align = 'left') => { g.font = font(px); g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y); };
+  text('GREED, PRIDE, SLOTH - v4', 60, 70, 40, '#F07A2A');
+  names.forEach((n, i) => {
+    const x = 60 + i * 480;
+    g.drawImage(mipDown(renderMedallion(n), 260), x, 100);
+    text(n[0].toUpperCase() + n.slice(1), x + 130, 400, 30, '#F5E8D2', 'center');
+    g.fillStyle = '#2A1C17'; g.fillRect(x + 20, 430, 220, 70);
+    [[48, 16], [32, 90], [24, 152]].forEach(([s, dx]) => g.drawImage(mipDown(renderMedallion(n), s), x + 20 + dx, 430 + (70 - s) / 2));
+    text('48 / 32 / 24 px', x + 130, 530, 20, '#D8B79B', 'center');
+    // the plain sin too, outside the seal (sidebar rows may use it)
+    g.drawImage(mipDown(renderSin(n), 120), x + 290, 160);
+    text('icon alone', x + 350, 310, 18, '#D8B79B', 'center');
+  });
+  await saveCanvas(sheet, '_sins_v4.png');
+  document.title = 'V4 DONE';
+}

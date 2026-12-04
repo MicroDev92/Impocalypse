@@ -583,3 +583,53 @@ async function previewSinsV4() {
   await saveCanvas(sheet, '_sins_v4.png');
   document.title = 'V4 DONE';
 }
+
+// ---- Export for the game (2026-12-04) ----
+// Seals for every pact face (Resources/Pacts in Unity), plus two formula icons.
+function renderSeal(draw) {
+  const c = newCanvas(256);
+  const ctx = c.getContext('2d');
+  ink(ctx, circle(128, 128, 114), MED.rim, 10);
+  ctx.save();
+  ctx.beginPath(); circle(128, 128, 102)(ctx); ctx.clip();
+  ctx.fillStyle = MED.disc; ctx.fillRect(0, 0, 256, 256);
+  fillEllipse(ctx, 96, 84, 74, 48, MED.discHi, -0.5);
+  ctx.restore();
+  const inner = newCanvas(256);
+  draw(inner.getContext('2d'));
+  ctx.drawImage(thickenOutline(inner, 6), 128 - 98, 128 - 98, 196, 196);
+  return thickenOutline(c, 6);
+}
+
+const PACT_EXTRA_ICONS = {
+  luxury(ctx) {                         // a gold ring set with a gem: "any luxury"
+    ink(ctx, circle(128, 150, 74), IC.gold);
+    ink(ctx, circle(128, 150, 46), null, 0);
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); circle(128, 150, 40)(ctx); ctx.fill(); ctx.restore();
+    ink(ctx, circle(128, 150, 44), null, 12);
+    ink(ctx, poly([[88, 70], [168, 70], [190, 40], [128, 10], [66, 40]]), IC.silk);   // the gem
+    line(ctx, [[100, 54], [128, 30]], IC.silkHi, 10);
+    line(ctx, [[60, 140], [74, 110]], IC.goldHi, 10);
+  },
+  border(ctx) {                         // your tile against theirs
+    ink(ctx, rrect(18, 58, 112, 140, 18), IC.tile);
+    ink(ctx, rrect(126, 58, 112, 140, 18), '#3FB79F');
+    line(ctx, [[128, 40], [128, 216]], INK, 18);
+    line(ctx, [[128, 40], [128, 216]], '#FF5A3A', 8);
+  },
+};
+
+async function exportPactArt() {
+  const out = [];
+  for (const n of ['greed', 'gluttony', 'pride', 'sloth', 'wrath', 'envy', 'lust', 'bargain'])
+    out.push(['pact_' + n, renderSeal(SIN_ICONS[n])]);
+  for (const r of ['cinders', 'souls', 'heartbeets', 'hellfire', 'ectoplasm', 'bloodwine'])
+    out.push(['pact_' + r, renderSeal(ctx => ICONS[r](ctx))]);
+  for (const n of Object.keys(PACT_EXTRA_ICONS)) {
+    const c = newCanvas(256); PACT_EXTRA_ICONS[n](c.getContext('2d'));
+    out.push(['icon_' + n, thickenOutline(c, 6)]);
+  }
+  for (const [name, canvas] of out) await saveCanvas(canvas, name + '.png');
+  document.title = 'PACTS DONE ' + out.length;
+}

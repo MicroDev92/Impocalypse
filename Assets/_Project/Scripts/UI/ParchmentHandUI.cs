@@ -109,91 +109,55 @@ namespace UI
         /// "[what it counts] +N [infamy] each". The leading icon is the thing the
         /// player should go and collect, so it is the first thing the eye lands on.
         /// </summary>
-        /// <summary>The local player's tiles a pact of this kind is scoring right now.</summary>
-        public static IEnumerable<TileData> TilesCounted(ParchmentRule rule, ResourceType resource)
+        /// <summary>The local player's tiles a pact is scoring right now.</summary>
+        public static IEnumerable<TileData> TilesCounted(CardData pact)
         {
             var grid = ServiceLocator.GetService<IGridService>();
             var network = ServiceLocator.GetService<INetworkService>();
             if (grid == null || network == null) return Enumerable.Empty<TileData>();
-
-            int me = network.LocalPlayerId;
-            var owned = grid.GetOwnedTiles(me);
-            switch (rule)
-            {
-                case ParchmentRule.PerResource:
-                    return owned.Where(t => t.BaseResource == resource || t.AddedResource == resource);
-                case ParchmentRule.PerCity:
-                    return owned.Where(t => t.Building == BuildingKind.City);
-                case ParchmentRule.LargestFief:
-                    var largest = Scoring.FiefCalculator.CalculateFiefs(me, grid)
-                                         .OrderByDescending(f => f.Tiles.Count).FirstOrDefault();
-                    return largest != null ? largest.Tiles : Enumerable.Empty<TileData>();
-                default: // PerFief: every domain counts, so all of the player's land
-                    return owned;
-            }
+            return Scoring.ParchmentEvaluator.CountedTiles(pact, network.LocalPlayerId, grid);
         }
 
         private GameObject BuildRow(CardData pact, int copies)
         {
-            var icons = UIIconSet.Instance;
             var row = IconRow.Create(rowContainer);
 
-            // Tapping the row lights up what this pact counts. Treasure counts
-            // nothing on the board, so it is not a target.
+            // Hover or tap lights up what the pact counts. Treasures count nothing.
             if (pact.Rule != ParchmentRule.Treasure)
             {
-                var rule = pact.Rule;
-                var resource = pact.Resource;
-                FocusRow.Attach(row, $"pact:{(int)rule}:{(int)resource}", () => TilesCounted(rule, resource));
+                var card = pact;
+                FocusRow.Attach(row, $"pact:{pact.Serialize()}", () => TilesCounted(card));
             }
 
             if (copies > 1)
                 IconRow.Number(row, $"{copies}x", IconRow.Soft, 18f);
 
-            if (icons == null)
+            if (UIIconSet.Instance == null)
             {
                 IconRow.Word(row, Describe(pact));
                 return row.gameObject;
             }
 
-            Sprite counted = pact.Rule switch
+            // [seal] Name   +3 / [icon]   - the same seal and formula as the card.
+            if (pact.Rule == ParchmentRule.Treasure)
             {
-                ParchmentRule.Treasure => icons.Treasure(pact.Amount),
-                ParchmentRule.PerResource => icons.Resource(pact.Resource),
-                ParchmentRule.PerFief => icons.domain,
-                ParchmentRule.LargestFief => icons.tile,
-                ParchmentRule.PerCity => icons.strength,
-                _ => icons.pact
-            };
-
-            IconRow.Icon(row, counted);
-            IconRow.Number(row, $"+{pact.Amount}", IconRow.Bright);
-            IconRow.Icon(row, icons.infamy);
-
-            switch (pact.Rule)
+                IconRow.Icon(row, UIIconSet.Instance.Treasure(pact.Amount));
+                IconRow.Number(row, $"+{pact.Amount}", IconRow.Bright);
+                IconRow.Word(row, GameLexicon.TreasureName(pact.Amount));
+                return row.gameObject;
+            }
+            IconRow.Icon(row, PactArt.Seal(pact), 30f);
+            IconRow.Number(row, PactInfo.Name(pact), IconRow.Accent, 17f);
+            foreach (var (text, icon) in CardFormula.Parts(pact))
             {
-                case ParchmentRule.Treasure:
-                    IconRow.Word(row, GameLexicon.TreasureName(pact.Amount));
-                    break;
-                case ParchmentRule.LargestFief:
-                    IconRow.Word(row, "each, biggest");
-                    IconRow.Icon(row, icons.domain, 24f);
-                    break;
-                default:
-                    IconRow.Word(row, "each");
-                    break;
+                if (icon != null) IconRow.Icon(row, icon, 22f);
+                else IconRow.Number(row, text, IconRow.Bright, text == "/" ? 14f : 18f);
             }
             return row.gameObject;
         }
 
-        private static string Describe(CardData p) => p.Rule switch
-        {
-            ParchmentRule.Treasure => $"{GameLexicon.TreasureName(p.Amount)}: +{p.Amount}",
-            ParchmentRule.PerResource => $"+{p.Amount} per {GameLexicon.Resource(p.Resource)}",
-            ParchmentRule.PerFief => $"+{p.Amount} per domain",
-            ParchmentRule.LargestFief => $"+{p.Amount}/tile in biggest domain",
-            ParchmentRule.PerCity => $"+{p.Amount} per citadel",
-            _ => p.ToString()
-        };
+        private static string Describe(CardData p) => p.Rule == ParchmentRule.Treasure
+            ? $"{GameLexicon.TreasureName(p.Amount)}: +{p.Amount}"
+            : $"{PactInfo.Name(p)}: {PactInfo.Rule(p)}";
     }
 }

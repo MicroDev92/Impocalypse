@@ -61,25 +61,16 @@ namespace Cards
             }
             // Every pact keeps the same, recognisable pact art; what it counts
             // is in the formula under it ("+2 / [icon]", see Card).
-            if (card.IsParchment) return pact;
+            if (card.IsParchment)
+            {
+                // Each pact shows its sin's seal; every seal shares the same rim
+                // and disc, so they read as one family.
+                var seal = PactArt.Seal(card);
+                return seal != null ? seal : pact;
+            }
             if (card.IsProvisions) return provisions;
             if (card.IsBlight) return blight != null ? blight : UI.UIIconSet.Instance?.blight;
             return null;
-        }
-
-        /// <summary>The icon of what a pact counts: a resource, a domain, a tile or a citadel.</summary>
-        public static Sprite PactSubject(CardData card)
-        {
-            var icons = UI.UIIconSet.Instance;
-            if (icons == null || card == null) return null;
-            return card.Rule switch
-            {
-                ParchmentRule.PerResource => icons.Resource(card.Resource),
-                ParchmentRule.PerFief => icons.domain,
-                ParchmentRule.LargestFief => icons.tile,
-                ParchmentRule.PerCity => icons.strength,
-                _ => null
-            };
         }
 
         // ---- Resource colours ----

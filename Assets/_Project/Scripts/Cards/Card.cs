@@ -285,9 +285,8 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         // players could not tell what a pact counted).
         if (cardData != null && cardData.IsParchment && cardData.Rule != Cards.ParchmentRule.Treasure)
         {
-            var rule = cardData.Rule;
-            var resource = cardData.Resource;
-            UI.BoardFocus.Show(PreviewKey, () => UI.ParchmentHandUI.TilesCounted(rule, resource));
+            var pact = cardData;
+            UI.BoardFocus.Show(PreviewKey, () => UI.ParchmentHandUI.TilesCounted(pact));
             return;
         }
 
@@ -467,11 +466,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             // Pacts show no words: the formula row ("+2 / [icon]") replaces the
             // label (see UpdatePactFormula). This text is only the fallback when
             // the icon set is missing.
-            Cards.ParchmentRule.PerResource => $"+{data.Amount}/\n{GameLexicon.ResourceShort(data.Resource)}",
-            Cards.ParchmentRule.PerFief => $"+{data.Amount}/\nDomain",
-            Cards.ParchmentRule.LargestFief => $"+{data.Amount}/tile\nbiggest",
-            Cards.ParchmentRule.PerCity => $"+{data.Amount}/\nCitadel",
-            _ => "Pact"
+            _ => PactInfo.Name(data).Replace(' ', '\n')
         };
     }
 
@@ -689,6 +684,11 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             background.color = normalColor;
         }
 
+        // Pacts: a reddish parchment, so they stand out in a mixed hand (the seal
+        // says which sin; the tint says "this is a pact").
+        if (cardData != null && cardData.IsParchment && !cardData.IsTreasure)
+            background.color *= PactTint;
+
         SetPickedGlow(_isConfirmed && !_isDisabled);
 
         // The band dims with the card, or an unpickable card still shouts its colour.
@@ -704,6 +704,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     // selected building) inside an ember rim. Replaces the flat green of the
     // greybox (confirmedColor), which matched nothing else in the game.
     private static readonly Color PickedColor = new(1f, 0.86f, 0.58f, 1f);
+    private static readonly Color PactTint = new(0.86f, 0.62f, 0.56f, 1f);
     private static readonly Color PickedRim = new(1f, 0.52f, 0.12f, 1f);
     private Outline _pickedGlow;
 

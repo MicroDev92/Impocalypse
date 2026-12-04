@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,20 +18,24 @@ namespace Cards
     {
         private const string RowName = "Formula";
 
-        /// <summary>The icon a card's formula ends with, or null when the card has no formula.</summary>
-        public static Sprite Subject(CardData card, out string lead)
+        /// <summary>The formula parts for a card (text or icon), or none when it has no formula.</summary>
+        public static List<(string text, Sprite icon)> Parts(CardData card)
         {
-            lead = "+";
-            var icons = UIIconSet.Instance;
-            if (card == null || icons == null) return null;
-
+            var parts = new List<(string, Sprite)>();
+            if (card == null || UIIconSet.Instance == null) return parts;
             if (card.IsParchment && card.Rule != ParchmentRule.Treasure)
             {
-                lead = $"+{card.Amount}";
-                return CardArtSet.PactSubject(card);
+                foreach (var (text, icon) in PactInfo.Formula(card))
+                    parts.Add((text, icon != null ? PactArt.Icon(icon) : null));
             }
-            if (card.IsFarm) return icons.Resource(card.Resource);   // WildcardCommon -> the any icon
-            return null;
+            else if (card.IsFarm)
+            {
+                parts.Add(("+", null));
+                parts.Add((null, UIIconSet.Instance.Resource(card.Resource)));   // WildcardCommon -> the any icon
+            }
+            // A missing icon means the formula cannot be shown: fall back to the label.
+            foreach (var p in parts) if (p.Item1 == null && p.Item2 == null) return new List<(string, Sprite)>();
+            return parts;
         }
 
         /// <summary>
@@ -48,8 +53,8 @@ namespace Cards
             var old = parent.Find(RowName);
             if (old != null) Object.Destroy(old.gameObject);
 
-            var subject = Subject(card, out string lead);
-            if (subject == null)
+            var parts = Parts(card);
+            if (parts.Count == 0)
             {
                 label.enabled = true;
                 return;
@@ -69,9 +74,28 @@ namespace Cards
 
             var color = label.color;
             bool pact = card.IsParchment;
-            IconRow.Number(row, lead, color, pact ? 25f : 30f);
-            if (pact) IconRow.Number(row, "/", color, 17f);
-            IconRow.Icon(row, subject, pact ? 29f : 32f);
+            if (pact)
+            {
+                // A cream strip behind the formula: pact cards are tinted, and the
+                // numbers must stay as readable as on any other card.
+                var strip = row.gameObject.AddComponent<Image>();
+                var icons = UIIconSet.Instance;
+                if (icons != null && icons.chip != null) { strip.sprite = icons.chip; strip.type = Image.Type.Sliced; }
+                strip.color = new Color(0.97f, 0.91f, 0.77f, 1f);
+                strip.raycastTarget = false;
+                row.offsetMin = new Vector2(-4f, 2f);
+                row.offsetMax = new Vector2(4f, -2f);
+            }
+            // Long formulas (bargains, thresholds) shrink to fit the card.
+            int words = 0, iconsCount = 0;
+            foreach (var p in parts) { if (p.text != null) words += p.text.Length; else iconsCount++; }
+            int weight = words + iconsCount * 2;
+            float k = weight > 6 ? 0.62f : weight > 5 ? 0.85f : 1f;
+            foreach (var (text, icon) in parts)
+            {
+                if (icon != null) IconRow.Icon(row, icon, (pact ? 28f : 32f) * k);
+                else IconRow.Number(row, text, color, (text == "/" ? 17f : (pact ? 24f : 30f)) * k);
+            }
             if (!string.IsNullOrEmpty(suffix)) IconRow.Number(row, " " + suffix, color, 18f);
 
             label.enabled = false;

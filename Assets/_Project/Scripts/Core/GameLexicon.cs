@@ -90,11 +90,8 @@ public static class GameLexicon
             return card.Rule switch
             {
                 ParchmentRule.Treasure => $"{TreasureName(card.Amount)}: +{card.Amount}",
-                ParchmentRule.PerResource => $"{ParchmentName}: +{card.Amount} per {Resource(card.Resource)}",
-                ParchmentRule.PerFief => $"{ParchmentName}: +{card.Amount} per {FiefName}",
-                ParchmentRule.LargestFief => $"{ParchmentName}: +{card.Amount} per tile, biggest {FiefName}",
-                ParchmentRule.PerCity => $"{ParchmentName}: +{card.Amount} per {CityName}",
-                _ => ParchmentName
+                // A pact is named after its sin (or its bargain / resource).
+                _ => PactInfo.Name(card)
             };
         }
         if (card.IsFarm)
@@ -160,14 +157,8 @@ public static class GameLexicon
             return card.Rule switch
             {
                 ParchmentRule.Treasure => $"+{card.Amount} {ScoreName} at the end of the game. {TreasureFlavor(card.Amount)}\nThe other players can't see it.",
-                // A luxury only ever comes from a Refinery, so "tiles (farms count too)" was wrong for it.
-                ParchmentRule.PerResource => ResourceTypes.IsSpecial(card.Resource)
-                    ? $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} you own (each {Building(BuildingKind.SpecialFarm)} makes one).\n{when}"
-                    : $"+{card.Amount} {ScoreName} for every {Resource(card.Resource)} tile you own ({AltarName}s count too).\n{when}",
-                ParchmentRule.PerFief => $"+{card.Amount} {ScoreName} for every {FiefName} you control.\n{when}",
-                ParchmentRule.LargestFief => $"+{card.Amount} {ScoreName} for every tile in your biggest {FiefName}.\n{when}",
-                ParchmentRule.PerCity => $"+{card.Amount} {ScoreName} for every {CityName} you build.\n{when}",
-                _ => $"A secret pact. {when}"
+                // Sins: flavour in italics, then the rule, then when it scores.
+                _ => $"<i>{PactInfo.Flavor(card)}</i>\n{PactInfo.Rule(card)}\n{when}"
             };
         }
 

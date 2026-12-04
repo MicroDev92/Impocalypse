@@ -405,6 +405,13 @@ determination all worked. Everything below is on top of a working game.
 > - Devil's bargains: Blood Contract +18, -3 per domain without a citadel; Soul Mortgage
 >   +20, -2 per Souls tile; Infernal Lease +15, -1 per tile outside your biggest domain
 > - Fill to 37: 9 Treasures + 5 more Treasures + a third pact for 3 of the sins.
+> **Status 2026-12-04 (later): steps 1-2 DONE, in the Editor, not yet on Vercel.** Seals in
+> Assets/Resources/Pacts (ArtGen sins.js exportPactArt), PactInfo (names/flavour/rules/
+> formula), ParchmentEvaluator (all rules, "Right now", hover tiles), BlightBoard tallies
+> Wrath, deck = 14 Treasures + 14 sins + 6 resource pacts + 3 bargains = 37. Pact cards
+> are tinted reddish with a cream formula strip. Idle Hands was dropped (opponents'
+> unbuilt cards are not known on every client) for Lethargy: +3 per one-tile domain.
+> Not checked yet: Hoard/Raider/Lust scoring in a real game, multiplayer agreement.
 > Steps: (1) comparison sheet of the sin icons + card mock-ups (ArtGen, started
 > 2026-12-04, Tools/ArtGen/sins.js) -> Aleksa approves; (2) scoring rules in
 > ParchmentEvaluator (Wrath and Idle Hands need tracking during the game), texts, hover

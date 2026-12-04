@@ -65,46 +65,46 @@ namespace Cards
             // PerFief and LargestFief deliberately pull against each other: one rewards
             // spreading into many domains, the other pouring everything into one.
 
-            // Treasures: flat points. Never dead, whatever the board ends up looking
-            // like, so they set a floor under a hand that drafts badly. Each value is
-            // its own item (GameLexicon.TreasureName), rarer the more it is worth:
-            //   Gold Teeth +1 x2, Spare Ribs +2 x2, Charon's Coin +3 x2,
-            //   Sin Tax +4, Bone China +5, Precious Bane +6.
-            // 9 cards, 27 points - an average of 3.0, against 3.17 for the six
-            // generic Treasures (2,2,3,3,4,5) they replaced on 2026-11-29.
-            foreach (int amount in new[] { 1, 1, 2, 2, 3, 3, 4, 5, 6 })
+            // ---- Parchments: the Seven Sins (2026-12-04) ----
+            // Playtest 3: 28 pacts, mostly duplicates that stacked (+2,+2,+3 Cinders on
+            // 15 tiles = 105; one player scored 182 from pacts). Now every pact is
+            // unique and none is worth much more than ~20 (PactInfo describes them,
+            // ParchmentEvaluator scores them). Still 37 parchments in all: hand size
+            // is derived from the deck.
+
+            // Treasures: flat points, rarer the more they are worth. 14 cards.
+            foreach (int amount in new[] { 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6 })
                 deck.Add(CardData.Parchment(ParchmentRule.Treasure, amount));
 
-            // Common resources. The three resource terrains share 48 tiles, split
-            // differently each game (13 to 19 each, typically about 14/16/18 - see GridGenerator
-            // SplitResources), so a player typically finishes with a handful of each;
-            // amount 3 is the top end at ~12 points. On a board where that resource
-            // is scarce the same pact is worth less - reading the board is the skill.
-            // One +1 of each was cut (2026-11-29) to make room for the three extra
-            // Treasures and keep the deck at its old size: the +1s were the weakest
-            // and most numerous pacts, and the most at the mercy of the resource split.
-            foreach (var common in new[] { ResourceType.Wood, ResourceType.Carrot, ResourceType.Fish })
-                foreach (int amount in new[] { 1, 2, 2, 3 })
-                    deck.Add(CardData.Parchment(ParchmentRule.PerResource, amount, common));
+            // The sins, two each (14).
+            deck.Add(CardData.Parchment(ParchmentRule.DistinctResources, 3));   // Greed
+            deck.Add(CardData.Parchment(ParchmentRule.PerLuxury, 6));           // Hoard
+            deck.Add(CardData.Parchment(ParchmentRule.LargestFief, 1));         // Gluttony
+            deck.Add(CardData.Parchment(ParchmentRule.TileThreshold, 12));      // Insatiable
+            deck.Add(CardData.Parchment(ParchmentRule.PerStrongCity, 4));       // Pride
+            deck.Add(CardData.Parchment(ParchmentRule.StrengthThreshold, 12));  // Vanity
+            deck.Add(CardData.Parchment(ParchmentRule.PerBarren, 1));           // Sloth
+            deck.Add(CardData.Parchment(ParchmentRule.SingleTileDomains, 3));   // Lethargy
+            deck.Add(CardData.Parchment(ParchmentRule.BlightedOpponents, 3));   // Wrath
+            deck.Add(CardData.Parchment(ParchmentRule.PerCamp, 4));             // Raider
+            deck.Add(CardData.Parchment(ParchmentRule.Borders, 1));             // Envy
+            deck.Add(CardData.Parchment(ParchmentRule.OutTile, 6));             // Covet
+            deck.Add(CardData.Parchment(ParchmentRule.PerHellgate, 5));         // Lust
+            deck.Add(CardData.Parchment(ParchmentRule.StyxDomains, 3));         // Temptation
 
-            // Luxuries. Exactly one Special Farm exists per luxury resource, so these
-            // score either 0 or Amount and nothing in between - a gamble, priced for it.
+            // Resource pacts, one each (6): +1 per common tile, +4 per luxury
+            // (exactly one Refinery exists per luxury: 0 or 4, a gamble).
+            deck.Add(CardData.Parchment(ParchmentRule.PerResource, 1, ResourceType.Wood));
+            deck.Add(CardData.Parchment(ParchmentRule.PerResource, 1, ResourceType.Fish));
+            deck.Add(CardData.Parchment(ParchmentRule.PerResource, 1, ResourceType.Carrot));
             deck.Add(CardData.Parchment(ParchmentRule.PerResource, 4, ResourceType.Special_A));
             deck.Add(CardData.Parchment(ParchmentRule.PerResource, 4, ResourceType.Special_B));
             deck.Add(CardData.Parchment(ParchmentRule.PerResource, 4, ResourceType.Special_C));
 
-            // Many domains...
-            foreach (int amount in new[] { 1, 1, 2, 2, 2, 3 })
-                deck.Add(CardData.Parchment(ParchmentRule.PerFief, amount));
-
-            // ...against one big one. Kept cheaper per tile: a large domain is already
-            // worth a lot through Strength x Wealth before any parchment touches it.
-            foreach (int amount in new[] { 1, 1, 1, 2 })
-                deck.Add(CardData.Parchment(ParchmentRule.LargestFief, amount));
-
-            // Citadels have to be drafted AND built, so they stay scarce.
-            foreach (int amount in new[] { 2, 2, 3 })
-                deck.Add(CardData.Parchment(ParchmentRule.PerCity, amount));
+            // Devil's bargains (3): big, with a price that can take them below zero.
+            deck.Add(CardData.Parchment(ParchmentRule.BloodContract, 18));
+            deck.Add(CardData.Parchment(ParchmentRule.SoulMortgage, 20));
+            deck.Add(CardData.Parchment(ParchmentRule.InfernalLease, 15));
 
             // Blight, the take-that card: 2 copies for two or three players, 3 for
             // four. Hands are derived from the deck, but two or three more cards

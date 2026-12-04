@@ -39,10 +39,24 @@ namespace Scoring
         public static IReadOnlyDictionary<int, int> LastPrices => _lastPrices;
         private static Dictionary<int, int> _lastPrices = new();
 
+        // ---- Wrath's tally: opponent tiles each player has blighted, all game ----
+        // Blights are lifted after every scoring, so the pact needs its own record.
+        // Kept on every client from the same broadcast placements, so it agrees.
+        private static readonly Dictionary<int, List<string>> OpponentHits = new();
+
+        public static int OpponentTilesHit(int caster) =>
+            OpponentHits.TryGetValue(caster, out var l) ? l.Count : 0;
+
+        public static IEnumerable<TileData> OpponentTilesHitBy(int caster, IGridService grid) =>
+            OpponentHits.TryGetValue(caster, out var l) && grid != null
+                ? l.Distinct().Select(grid.GetTileByCoord).Where(t => t != null)
+                : Enumerable.Empty<TileData>();
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Register()
         {
             Blighted.Clear();
+            OpponentHits.Clear();
             _lastPrices = new Dictionary<int, int>();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -52,6 +66,7 @@ namespace Scoring
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             Blighted.Clear();
+            OpponentHits.Clear();
             _lastPrices = new Dictionary<int, int>();
         }
 
@@ -124,6 +139,11 @@ namespace Scoring
                 Blighted[t.coord] = (caster, t);
                 t.SetBlighted(true, tint);
                 applied.Add(t);
+                if (t.IsOwned && t.OwnerActorNumber != caster)
+                {
+                    if (!OpponentHits.TryGetValue(caster, out var hits)) OpponentHits[caster] = hits = new List<string>();
+                    hits.Add(t.coord);
+                }
             }
             if (applied.Count > 0)
             {

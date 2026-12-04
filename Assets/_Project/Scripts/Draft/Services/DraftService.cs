@@ -537,11 +537,13 @@ namespace Draft.Services
         {
             var queue = new Queue<CardData>(DrawFromDeck(2));
             var drawnNames = new List<string>();
+            var drawnCards = new List<string>();
 
             while (queue.Count > 0)
             {
                 var drawn = queue.Dequeue();
                 drawnNames.Add(drawn.ToString());
+                drawnCards.Add(drawn.Serialize());
 
                 if (drawn.IsTerritory)
                 {
@@ -561,8 +563,15 @@ namespace Draft.Services
 
             Debug.Log($"[DraftService] Provisions (player {actorNumber}) drew: {string.Join(", ", drawnNames)}");
 
-            if (drawnNames.Count > 0 && actorNumber == (_networkService?.LocalPlayerId ?? -1))
-                _eventBus?.Publish(new ShowStatusEvent($"Provisions drew: {string.Join(", ", drawnNames)}"));
+            // Tell the drawing player what they got, and only them (playtest: the
+            // status line was easy to miss, and the host never saw it at all).
+            if (drawnCards.Count > 0)
+            {
+                if (actorNumber == (_networkService?.LocalPlayerId ?? -1))
+                    _eventBus?.Publish(new ProvisionsDrawnEvent(drawnCards.ToArray()));
+                else
+                    _networkService?.SendToPlayers(NetworkEventCodes.ProvisionsDrawn, drawnCards.ToArray(), new[] { actorNumber });
+            }
         }
 
         /// <summary>Draws up to count cards from the top of the deck (master only).</summary>
@@ -654,6 +663,11 @@ namespace Draft.Services
 
                 case NetworkEventCodes.GrantCards:
                     HandleGrantCardsReceived(data);
+                    break;
+
+                case NetworkEventCodes.ProvisionsDrawn:
+                    if (data is string[] drawnCards)
+                        _eventBus?.Publish(new ProvisionsDrawnEvent(drawnCards));
                     break;
 
                 case NetworkEventCodes.DraftPhaseEnd:

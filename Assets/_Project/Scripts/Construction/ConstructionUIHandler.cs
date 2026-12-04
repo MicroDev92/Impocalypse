@@ -310,7 +310,23 @@ namespace Construction
 
         private void OnCityCardSelected(CardData card, GameObject buttonObj)
         {
+            // A second click on the selected card puts it back (playtest: there
+            // was no way to un-pick a building once chosen).
+            if (_selectedCityCard != null && ReferenceEquals(_selectedCityCard, card))
+            {
+                DeselectBuilding();
+                return;
+            }
+
             _selectedCityCard = card;
+
+            // Like hovering a card in hand: the right sidebar explains it.
+            if (ServiceLocator.TryGetService<IEventBus>(out var bus))
+            {
+                var thumb = FindDeep(buttonObj.transform, "Thumbnail");
+                var art = thumb != null ? thumb.GetComponent<Image>()?.sprite : null;
+                bus.Publish(new CardInspectedEvent(card, art));
+            }
             _pendingSkyCoord = null;
             ClearBlightPreview();
 
@@ -333,6 +349,23 @@ namespace Construction
                     : $"Selected {BuildingLabel(card)}. Click a highlighted tile to place.";
 
             HighlightValidTiles(card);
+        }
+
+        /// <summary>Un-picks the selected building: no highlights, no half-placed gate or blight preview.</summary>
+        private void DeselectBuilding()
+        {
+            _selectedCityCard = null;
+            _pendingSkyCoord = null;
+            ClearBlightPreview();
+            ClearHighlights();
+            foreach (var btn in _cityCardButtons)
+            {
+                var img = btn != null ? btn.GetComponent<Image>() : null;
+                if (img != null) img.color = Color.white;
+            }
+            if (instructionText != null)
+                instructionText.text = $"Pick a building, then tap a highlighted tile. {KeepNote()}";
+            Audio.Sfx.Play("unpick");
         }
 
         private void HighlightValidTiles(CardData card)

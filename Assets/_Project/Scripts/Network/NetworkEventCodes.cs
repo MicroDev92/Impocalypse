@@ -23,5 +23,6 @@ public static class NetworkEventCodes
     public const byte GrantCards = 13;            // Master -> Player: your drafted buildables/parchments (incl. Provisions draws)
     public const byte RevealParchments = 14;      // Master -> All: everyone's parchments for final scoring
     public const byte ScoringSkipVote = 16;       // Player -> All: I agree to skip the scoring reveal
+    public const byte ProvisionsDrawn = 17;       // Master -> Player: the cards your Provisions drew (for the announcement)
     public const byte PickTimeUp = 15;            // Master -> All: pick timer expired, submit what you have selected now
 }

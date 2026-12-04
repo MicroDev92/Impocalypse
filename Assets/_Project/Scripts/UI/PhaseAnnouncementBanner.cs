@@ -41,12 +41,122 @@ namespace UI
             if (canvasGroup != null) canvasGroup.alpha = 0f;
 
             if (ServiceLocator.TryGetService<IEventBus>(out _eventBus))
+            {
                 _eventBus.Subscribe<GamePhaseChangedEvent>(OnPhaseChanged);
+                _eventBus.Subscribe<ProvisionsDrawnEvent>(OnProvisionsDrawn);
+            }
         }
 
         private void OnDestroy()
         {
             _eventBus?.Unsubscribe<GamePhaseChangedEvent>(OnPhaseChanged);
+            _eventBus?.Unsubscribe<ProvisionsDrawnEvent>(OnProvisionsDrawn);
+        }
+
+        // ---- Provisions ----
+        // Only the player who drew sees this (the event is raised on their client
+        // alone). It waits for a phase banner that is already up, and a phase
+        // banner that arrives meanwhile waits for it, so neither cuts the other off.
+        private readonly System.Collections.Generic.Queue<System.Func<IEnumerator>> _queue = new();
+        private bool _running;
+        private RectTransform _cardRow;
+
+        private void OnProvisionsDrawn(ProvisionsDrawnEvent evt)
+        {
+            var cards = new System.Collections.Generic.List<Cards.CardData>();
+            foreach (var s in evt.Cards)
+            {
+                var c = Cards.CardData.Deserialize(s);
+                if (c != null) cards.Add(c);
+            }
+            if (cards.Count == 0) return;
+            Enqueue(() => ShowProvisions(cards));
+        }
+
+        private void Enqueue(System.Func<IEnumerator> show)
+        {
+            _queue.Enqueue(show);
+            if (!_running) StartCoroutine(RunQueue());
+        }
+
+        private IEnumerator RunQueue()
+        {
+            _running = true;
+            while (_queue.Count > 0)
+                yield return StartCoroutine(_queue.Dequeue()());
+            _running = false;
+        }
+
+        private IEnumerator ShowProvisions(System.Collections.Generic.List<Cards.CardData> cards)
+        {
+            if (phaseText != null) phaseText.text = "PROVISIONS";
+            if (_subtitle != null) _subtitle.text = "";
+
+            var grid = ServiceLocator.GetService<IGridService>();
+            var art = FindAnyObjectByType<Construction.ConstructionUIHandler>()?.CardArt;
+
+            // A row of what was drawn: each card's art with its short name under it.
+            _cardRow = IconRow.Create(transform, 96f, 18f);
+            _cardRow.anchorMin = new Vector2(0f, 0f);
+            _cardRow.anchorMax = new Vector2(1f, 0.58f);
+            _cardRow.offsetMin = new Vector2(24f, 18f);
+            _cardRow.offsetMax = new Vector2(-24f, 0f);
+            _cardRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            _cardRow.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            foreach (var card in cards)
+            {
+                Sprite sprite = null;
+                string name;
+                if (card.IsTerritory)
+                {
+                    var tile = grid?.GetTileByCoord(card.Coordinate);
+                    sprite = tile != null ? tile.TerrainSprite : null;
+                    name = card.Coordinate;
+                }
+                else
+                {
+                    sprite = art != null ? art.SpriteFor(card) : null;
+                    name = ShortName(card);
+                }
+                var cell = new GameObject("Drawn", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(LayoutElement));
+                cell.transform.SetParent(_cardRow, false);
+                var v = cell.GetComponent<VerticalLayoutGroup>();
+                v.childAlignment = TextAnchor.MiddleCenter;
+                v.childControlWidth = v.childControlHeight = true;
+                v.childForceExpandWidth = v.childForceExpandHeight = false;
+                v.spacing = 2f;
+                cell.GetComponent<LayoutElement>().preferredWidth = 120f;
+                IconRow.Icon(cell.transform, sprite, 64f);
+                var label = IconRow.Number(cell.transform, name, Body, 20f);
+                label.alignment = TextAlignmentOptions.Center;
+            }
+
+            // Taller than a phase banner, and up longer: there is something to read.
+            var size = _rect.sizeDelta;
+            _rect.sizeDelta = new Vector2(Mathf.Max(Width, 160f * cards.Count + 80f), 230f);
+            if (phaseText != null) phaseText.rectTransform.anchorMin = new Vector2(0f, 0.6f);
+            Audio.Sfx.Play("pick");
+
+            yield return Present(displayDuration + 1.6f);
+
+            Destroy(_cardRow.gameObject);
+            _cardRow = null;
+            _rect.sizeDelta = size;
+            if (phaseText != null) phaseText.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+        }
+
+        private static string ShortName(Cards.CardData c)
+        {
+            if (c.IsCity) return $"Str {(int)c.Strength}";
+            if (c.IsCamp) return $"Camp #{c.Amount}";
+            if (c.IsTreasure) return $"+{c.Amount}";
+            if (c.IsParchment) return GameLexicon.ParchmentName;
+            if (c.IsFarm) return c.Farm == Cards.FarmKind.Special ? "Refinery" : GameLexicon.AltarName;
+            if (c.IsSkyTower) return GameLexicon.SkyTowerName;
+            if (c.IsBlight) return GameLexicon.BlightName;
+            if (c.IsProvisions) return "Provisions";
+            return c.ToString();
         }
 
         private void Restyle()
@@ -118,8 +228,8 @@ namespace UI
             // The final scores screen announces the end of the game itself.
             if (evt.NewPhase == GamePhase.GameOver || evt.NewPhase == GamePhase.Lobby) return;
 
-            StopAllCoroutines();
-            StartCoroutine(ShowBanner(evt.NewPhase));
+            var phase = evt.NewPhase;
+            Enqueue(() => ShowBanner(phase));
         }
 
         private IEnumerator ShowBanner(GamePhase phase)
@@ -139,6 +249,12 @@ namespace UI
             if (phaseText != null) phaseText.text = title;
             if (_subtitle != null) _subtitle.text = line;
 
+            yield return Present(displayDuration);
+        }
+
+        /// <summary>Pops the banner in, holds it for <paramref name="hold"/> seconds, fades it out.</summary>
+        private IEnumerator Present(float hold)
+        {
             transform.SetAsLastSibling();
 
             // Pop in: a little overshoot while fading up.
@@ -152,7 +268,7 @@ namespace UI
             _rect.localScale = Vector3.one;
             canvasGroup.alpha = 1f;
 
-            yield return new WaitForSecondsRealtime(displayDuration);
+            yield return new WaitForSecondsRealtime(hold);
 
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / fadeDuration)
             {

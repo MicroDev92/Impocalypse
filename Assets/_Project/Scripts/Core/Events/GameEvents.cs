@@ -211,6 +211,21 @@ namespace Core.Events
         }
     }
 
+    /// <summary>
+    /// The LOCAL player's Provisions resolved: these are the cards it drew
+    /// (serialized, in draw order, chained Provisions included). Raised only on
+    /// the drawing player's client, so only they see the announcement.
+    /// </summary>
+    public struct ProvisionsDrawnEvent : IGameEvent
+    {
+        public string[] Cards { get; }
+
+        public ProvisionsDrawnEvent(string[] cards)
+        {
+            Cards = cards;
+        }
+    }
+
     public struct AllPicksSubmittedEvent : IGameEvent
     {
         public Dictionary<int, string[]> PlayerPicks { get; }

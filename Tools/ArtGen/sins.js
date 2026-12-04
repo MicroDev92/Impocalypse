@@ -186,3 +186,81 @@ async function previewSinsSheet() {
   await saveCanvas(sheet, '_sins_sheet.png');
   document.title = 'SINS DONE';
 }
+
+// ---- v2 redraws (2026-12-04): Greed was a muddle at 24 px, Wrath read as a box ----
+function finger(ctx, pts, w, fill) {
+  for (const [lw, col] of [[w + 2 * OUT, INK], [w, fill]]) {
+    smoothOpen(ctx, pts);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.stroke();
+  }
+}
+Object.assign(SIN_ICONS, {
+  greed(ctx) {                          // a big gold coin; clawed fingers hook its bottom edge
+    ink(ctx, circle(128, 102, 90), IC.gold);
+    ink(ctx, circle(128, 102, 62), IC.goldLo, 10);
+    ink(ctx, poly([[104, 84], [112, 52], [120, 84]]), IC.goldHi, 8);        // a horned stamp
+    ink(ctx, poly([[136, 84], [144, 52], [152, 84]]), IC.goldHi, 8);
+    ink(ctx, rrect(100, 84, 56, 46, 16), IC.goldHi, 8);
+    line(ctx, [[64, 56], [86, 36]], IC.goldHi, 12);
+    const skin = '#8E4FA0';
+    ink(ctx, ellipse(128, 248, 96, 34), skin);                              // the hand, below the coin
+    [[82, 244, 80, 214, 88, 184], [118, 240, 116, 210, 120, 178], [154, 240, 156, 210, 150, 178], [190, 244, 194, 214, 184, 184]]
+      .forEach(([x0, y0, x1, y1, x2, y2]) => {
+        finger(ctx, [[x0, y0], [x1, y1], [x2, y2]], 20, skin);
+        ink(ctx, poly([[x2 - 11, y2 + 2], [x2 + 11, y2 + 2], [x2, y2 - 22]]), IC.bone, 8);   // claw digging into the rim
+      });
+  },
+  wrath(ctx) {                          // a horned skull, scowling, in flames
+    ink(ctx, c => {
+      c.moveTo(40, 240); c.bezierCurveTo(4, 170, 40, 120, 30, 60);
+      c.bezierCurveTo(70, 90, 80, 50, 104, 14); c.bezierCurveTo(118, 50, 138, 50, 152, 14);
+      c.bezierCurveTo(176, 50, 186, 90, 226, 60); c.bezierCurveTo(216, 120, 252, 170, 216, 240); c.closePath();
+    }, IC.ember);
+    ink(ctx, c => { c.moveTo(74, 96); c.quadraticCurveTo(40, 60, 54, 26); c.quadraticCurveTo(70, 66, 96, 84); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => { c.moveTo(182, 96); c.quadraticCurveTo(216, 60, 202, 26); c.quadraticCurveTo(186, 66, 160, 84); c.closePath(); }, IC.bone, 10);
+    ink(ctx, c => {                                                          // skull
+      c.moveTo(60, 140); c.bezierCurveTo(60, 70, 196, 70, 196, 140);
+      c.bezierCurveTo(196, 176, 180, 186, 172, 196); c.lineTo(172, 228); c.lineTo(84, 228); c.lineTo(84, 196);
+      c.bezierCurveTo(76, 186, 60, 176, 60, 140); c.closePath();
+    }, IC.bone);
+    ink(ctx, poly([[78, 128], [120, 146], [112, 168], [84, 160]]), SC.blood, 10);     // scowling eyes
+    ink(ctx, poly([[178, 128], [136, 146], [144, 168], [172, 160]]), SC.blood, 10);
+    line(ctx, [[74, 118], [122, 138]], INK, 12);                                      // brows
+    line(ctx, [[182, 118], [134, 138]], INK, 12);
+    ink(ctx, poly([[120, 176], [136, 176], [128, 192]]), INK, 0);                     // nose
+    line(ctx, [[96, 210], [160, 210]], INK, 8);                                       // gritted teeth
+    [108, 128, 148].forEach(x => line(ctx, [[x, 198], [x, 222]], INK, 7));
+  },
+});
+
+async function previewSinsV2() {
+  const W = 1500, H = 900;
+  const sheet = newCanvas(W, H);
+  const g = sheet.getContext('2d');
+  g.fillStyle = '#1E1310'; g.fillRect(0, 0, W, H);
+  const font = px => `${px}px "Luckiest Guy", "Arial Black", sans-serif`;
+  const text = (s, x, y, px, col = '#F5E8D2', align = 'left') => { g.font = font(px); g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y); };
+  text('GREED AND WRATH, REDRAWN', 60, 70, 40, '#F07A2A');
+  ['greed', 'wrath'].forEach((n, i) => {
+    const x = 60 + i * 720;
+    g.drawImage(mipDown(renderSin(n), 260), x, 100);
+    text(n === 'greed' ? 'Greed' : 'Wrath', x + 130, 400, 30, '#F5E8D2', 'center');
+    g.fillStyle = '#2A1C17'; g.fillRect(x + 290, 160, 200, 70);
+    [[48, 10], [32, 80], [24, 136]].forEach(([s, dx]) => g.drawImage(mipDown(renderSin(n), s), x + 290 + dx, 160 + (70 - s) / 2));
+    text('48 / 32 / 24 px', x + 390, 260, 20, '#D8B79B', 'center');
+    // card, layout A
+    const c = newCanvas(CARD.w, CARD.h); const cg = c.getContext('2d');
+    drawCardFrame(cg);
+    cg.drawImage(mipDown(renderSin(n), 268), (CARD.w - 268) / 2, 130);
+    cg.fillStyle = '#3A2418'; cg.font = font(96); cg.textAlign = 'left';
+    const plus = '+3'; const wp = cg.measureText(plus).width; cg.font = font(64); const ws = cg.measureText('/').width;
+    let cx = (CARD.w - (wp + ws + 122)) / 2;
+    cg.font = font(96); cg.fillText(plus, cx, 600); cx += wp + 4;
+    cg.font = font(64); cg.fillText('/', cx, 590); cx += ws + 6;
+    cg.drawImage(mipDown(thickenOutline(renderIcon(n === 'greed' ? 'any' : 'blight'), 6), 110), cx, 504);
+    g.drawImage(c, x + 290, 300, CARD.w * 0.75, CARD.h * 0.75);
+  });
+  await saveCanvas(sheet, '_sins_v2.png');
+  document.title = 'V2 DONE';
+}

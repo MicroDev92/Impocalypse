@@ -264,3 +264,100 @@ async function previewSinsV2() {
   await saveCanvas(sheet, '_sins_v2.png');
   document.title = 'V2 DONE';
 }
+
+// ---- Medallions (2026-12-04): one shared seal so all pacts read as a family ----
+const MED = { disc: '#5E1220', discHi: '#7E1C2C', rim: '#F2B53C', rimLo: '#B9781F' };
+
+function renderMedallion(name) {
+  const c = newCanvas(256);
+  const ctx = c.getContext('2d');
+  ink(ctx, circle(128, 128, 116), MED.rim, OUT);                  // gold rim
+  ink(ctx, circle(128, 128, 98), MED.disc, 8);                    // wax-dark disc
+  ctx.save();
+  ctx.beginPath(); circle(128, 128, 92)(ctx); ctx.clip();
+  fillEllipse(ctx, 98, 86, 70, 46, MED.discHi, -0.5);             // one soft highlight
+  ctx.restore();
+  // the sin, scaled into the disc
+  const sin = newCanvas(256);
+  SIN_ICONS[name](sin.getContext('2d'));
+  ctx.drawImage(thickenOutline(sin, 6), 128 - 86, 128 - 86, 172, 172);
+  // a small notch at the top, like a seal's tab
+  ink(ctx, poly([[112, 10], [128, 30], [144, 10]]), MED.rim, 8);
+  return thickenOutline(c, 6);
+}
+
+async function previewMedallions() {
+  const names = ['greed', 'gluttony', 'pride', 'sloth', 'wrath', 'envy', 'lust', 'bargain'];
+  const labels = ['Greed', 'Gluttony', 'Pride', 'Sloth', 'Wrath', 'Envy', 'Lust', 'Bargain'];
+  const W = 2000, H = 1500;
+  const sheet = newCanvas(W, H);
+  const g = sheet.getContext('2d');
+  g.fillStyle = '#1E1310'; g.fillRect(0, 0, W, H);
+  const font = px => `${px}px "Luckiest Guy", "Arial Black", sans-serif`;
+  const text = (s, x, y, px, col = '#F5E8D2', align = 'left') => { g.font = font(px); g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y); };
+
+  text('SINS IN ONE SHARED MEDALLION', 60, 70, 40, '#F07A2A');
+  names.forEach((n, i) => {
+    const x = 60 + i * 240;
+    g.drawImage(mipDown(renderMedallion(n), 200), x, 100);
+    text(labels[i], x + 100, 340, 26, '#F5E8D2', 'center');
+    g.fillStyle = '#2A1C17'; g.fillRect(x + 10, 370, 180, 64);
+    [[48, 18], [32, 82], [24, 132]].forEach(([s, dx]) => g.drawImage(mipDown(renderMedallion(n), s), x + 10 + dx, 370 + (64 - s) / 2));
+  });
+  text('in-game sizes: 48 / 32 / 24 px', 60, 470, 22, '#D8B79B');
+
+  // ---- card faces
+  const formulaOn = (cg, lead, icon) => {
+    cg.fillStyle = '#3A2418'; cg.textAlign = 'left';
+    cg.font = font(96); const wp = cg.measureText(lead).width;
+    cg.font = font(64); const ws = icon ? cg.measureText('/').width : 0;
+    let cx = (CARD.w - (wp + (icon ? ws + 122 : 0))) / 2;
+    cg.font = font(96); cg.fillText(lead, cx, 600); cx += wp + 4;
+    if (icon) { cg.font = font(64); cg.fillText('/', cx, 590); cx += ws + 6; cg.drawImage(mipDown(thickenOutline(renderIcon(icon), 6), 110), cx, 504); }
+  };
+  const seal = cg => {                                   // small wax seal in the top-left corner
+    ink(cg, circle(98, 104, 40), '#B0182E', 12);
+    ink(cg, poly([[82, 96], [88, 72], [94, 96]]), IC.bone, 6);
+    ink(cg, poly([[102, 96], [108, 72], [114, 96]]), IC.bone, 6);
+  };
+  const darken = cg => {                                 // reddish parchment for pacts
+    cg.save();
+    cg.beginPath(); rrect(52, 52, CARD.w - 104, CARD.h - 104, 26)(cg); cg.clip();
+    cg.globalCompositeOperation = 'multiply';
+    cg.fillStyle = '#D98C7A';
+    cg.fillRect(0, 0, CARD.w, CARD.h);
+    cg.restore();
+  };
+  const card = (art, lead, icon, mode) => {
+    const c = newCanvas(CARD.w, CARD.h); const cg = c.getContext('2d');
+    drawCardFrame(cg);
+    if (mode === 'dark') darken(cg);
+    cg.drawImage(mipDown(art, 268), (CARD.w - 268) / 2, 130);
+    if (mode === 'seal') seal(cg);
+    formulaOn(cg, lead, icon);
+    return c;
+  };
+  const pacts = [['greed', '+3', 'any'], ['envy', '+1', 'tile'], ['wrath', '+3', 'blight'], ['lust', '+5', 'domain']];
+  const others = [
+    card(renderBuilding('altar'), '+', 'heartbeets', null),
+    card(mipDown(thickenOutline(renderIcon('charons_coin'), 6), 256), '+3', null, null),
+    card(renderBuilding('citadel2'), 'Str 2', null, null),
+  ];
+  const rows = [
+    ['A: MEDALLION ONLY', null],
+    ['B: MEDALLION + REDDISH PARCHMENT', 'dark'],
+    ['C: MEDALLION + WAX SEAL IN THE CORNER', 'seal'],
+  ];
+  const s = 0.32;
+  rows.forEach(([label, mode], r) => {
+    const y = 530 + r * 320;
+    text(label, 60, y + 20, 26, '#D8B79B');
+    pacts.forEach(([n, lead, icon], i) => g.drawImage(card(renderMedallion(n), lead, icon, mode), 60 + i * 180, y + 36, CARD.w * s, CARD.h * s));
+    text('vs', 60 + 4 * 180 + 20, y + 160, 28, '#D8B79B');
+    others.forEach((c, i) => g.drawImage(c, 60 + 4 * 180 + 80 + i * 180, y + 36, CARD.w * s, CARD.h * s));
+  });
+  text('pacts                                                              altar / treasure / citadel', 60, 1490, 20, '#D8B79B');
+
+  await saveCanvas(sheet, '_sins_medallions.png');
+  document.title = 'MED DONE';
+}

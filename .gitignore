@@ -61,3 +61,7 @@ claude-chat-text-file.txt
 
 # Art generator output: the tiles that matter are copied into Assets/Art
 Tools/ArtGen/out/
+
+# Stamped by BuildInfoWriter on every build
+Assets/Resources/build_info.txt
+Assets/Resources/build_info.txt.meta

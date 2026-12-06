@@ -305,7 +305,8 @@ public class GameRoomUI : MonoBehaviour
         }
         else image.color = new Color(0.78f, 0.28f, 0.16f, 1f);
 
-        go.GetComponent<UI.WebClipboard>().Text = () => _networkService?.CurrentRoomName;
+        // The link, not just the code: the friend taps it and lands in this room.
+        go.GetComponent<UI.WebClipboard>().Text = () => UI.InviteLink.For(_networkService?.CurrentRoomName);
         go.GetComponent<Button>().onClick.AddListener(() => _copiedUntil = Time.unscaledTime + 1.6f);
 
         var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -317,8 +318,10 @@ public class GameRoomUI : MonoBehaviour
         lrt.offsetMax = new Vector2(-6f, -4f);
         _copyLabel = labelGo.GetComponent<TextMeshProUGUI>();
         if (icons != null && icons.displayFont != null) _copyLabel.font = icons.displayFont;
-        _copyLabel.text = "COPY";
-        _copyLabel.fontSize = 20f;
+        _copyLabel.text = "COPY LINK";
+        _copyLabel.enableAutoSizing = true;
+        _copyLabel.fontSizeMax = 20f;
+        _copyLabel.fontSizeMin = 12f;
         _copyLabel.alignment = TextAlignmentOptions.Center;
         _copyLabel.color = new Color(0.96f, 0.91f, 0.83f, 1f);
         _copyLabel.raycastTarget = false;
@@ -327,7 +330,7 @@ public class GameRoomUI : MonoBehaviour
     private void Update()
     {
         if (_copyLabel != null)
-            _copyLabel.text = Time.unscaledTime < _copiedUntil ? "COPIED" : "COPY";
+            _copyLabel.text = Time.unscaledTime < _copiedUntil ? "COPIED" : "COPY LINK";
     }
 
     private void UpdateStartButton()

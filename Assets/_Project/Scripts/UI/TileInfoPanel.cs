@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -257,7 +258,7 @@ public class TileInfoPanel : MonoBehaviour
                 cityValue.text = tile.Building switch
                 {
                     BuildingKind.City => $"{GameLexicon.CityName} (Str {(int)tile.BuildingStrength})",
-                    BuildingKind.Market => $"{GameLexicon.AltarName} (any)",
+                    BuildingKind.Market => $"{GameLexicon.AltarName} (any): {AnyAltarFills(tile)}",
                     BuildingKind.SpecialFarm => $"Refinery ({GameLexicon.Resource(tile.AddedResource)})",
                     BuildingKind.CommonFarm => $"{GameLexicon.AltarName} ({GameLexicon.Resource(tile.AddedResource)})",
                     BuildingKind.Camp => $"{GameLexicon.CampName} (provisional)",
@@ -357,6 +358,32 @@ public class TileInfoPanel : MonoBehaviour
     {
         _hasContent = true;
         OpenTab(InfoTab);
+    }
+
+    /// <summary>
+    /// What an any-resource Altar fills right now, the same way scoring decides:
+    /// its domain's missing common resources, in order, shared among the domain's
+    /// any-Altars.
+    /// </summary>
+    private static string AnyAltarFills(TileData tile)
+    {
+        var grid = ServiceLocator.GetService<IGridService>();
+        if (grid == null || !tile.IsOwned) return "-";
+        var domain = Scoring.FiefCalculator.CalculateFiefs(tile.OwnerActorNumber, grid)
+                                           .FirstOrDefault(f => f.Tiles.Contains(tile));
+        if (domain == null) return "-";
+        var have = new System.Collections.Generic.HashSet<Cards.ResourceType>();
+        foreach (var t in domain.Tiles)
+        {
+            if (Scoring.BlightBoard.IsBlighted(t)) continue;
+            if (t.BaseResource != Cards.ResourceType.None) have.Add(t.BaseResource);
+            if (!t.ProducesWildcard && t.AddedResource != Cards.ResourceType.None) have.Add(t.AddedResource);
+        }
+        var missing = Cards.ResourceTypes.Commons.Where(c => !have.Contains(c)).ToList();
+        var altars = domain.Tiles.Where(t => t.ProducesWildcard && !Scoring.BlightBoard.IsBlighted(t))
+                                 .OrderBy(t => t.coord, System.StringComparer.Ordinal).ToList();
+        int i = altars.IndexOf(tile);
+        return i >= 0 && i < missing.Count ? GameLexicon.Resource(missing[i]) : "nothing (domain is full)";
     }
 
     private static string GetTileTypeName(TileData.TileType type)

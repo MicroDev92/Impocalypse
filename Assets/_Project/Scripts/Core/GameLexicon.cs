@@ -142,7 +142,7 @@ public static class GameLexicon
         {
             return card.Farm switch
             {
-                FarmKind.Market => $"Build on an owned tile that produces nothing. Conjures whichever common resource ({Resource(ResourceType.Wood)}, {Resource(ResourceType.Fish)} or {Resource(ResourceType.Carrot)}) its Domain is missing - nothing, if it already has all three.",
+                FarmKind.Market => $"Build on an owned tile that produces nothing. Conjures whichever common resource ({Resource(ResourceType.Wood)}, {Resource(ResourceType.Fish)} or {Resource(ResourceType.Carrot)}) its Domain is missing - nothing, if it already has all three. Counts toward Wealth only, not toward pacts.",
                 FarmKind.Special => $"Build on an owned {TerrainShort(card.AllowedTerrain)} tile. Refines it into {Resource(card.Resource)}, a luxury, added to that Domain. Luxuries count toward Wealth like any other resource.",
                 _ => $"Build on an owned tile that produces nothing. Conjures {Resource(card.Resource)} there, adding it to that Domain."
             };

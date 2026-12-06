@@ -87,6 +87,58 @@ public class MainMenuUI : MonoBehaviour
 
         UpdateInteractable();
         RefreshIdleStatus();
+
+        ShowVersion();
+        HideUnfinishedOptions();
+
+        // Opened from an invite link (?room=ABCD): join that room straight away.
+        // The click waits for the connection if it is still coming up.
+        string invited = UI.InviteLink.TakePendingCode();
+        if (invited != null)
+        {
+            if (codeInput != null) codeInput.text = invited;
+            CommitName();
+            BeginJoin($"Joining {invited}...");
+            _network?.JoinRoom(invited);
+        }
+    }
+
+    /// <summary>"v1.0 · 2026-12-06 14:05" in the bottom-left corner: which build is this?</summary>
+    private void ShowVersion()
+    {
+        var canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        var stamp = Resources.Load<TextAsset>("build_info");
+        string text = $"v{Application.version}" + (stamp != null ? $" · {stamp.text.Trim()}" : "");
+
+        var go = new GameObject("VersionLabel", typeof(RectTransform), typeof(TextMeshProUGUI));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(canvas.transform, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0f);
+        rt.anchoredPosition = new Vector2(28f, 22f);
+        rt.sizeDelta = new Vector2(420f, 30f);
+        var label = go.GetComponent<TextMeshProUGUI>();
+        label.text = text;
+        label.fontSize = 16f;
+        label.color = new Color(0.84f, 0.72f, 0.61f, 0.7f);
+        label.alignment = TextAlignmentOptions.BottomLeft;
+        label.raycastTarget = false;
+    }
+
+    /// <summary>The Options button has nothing behind it yet; a button that does nothing reads as broken.</summary>
+    private void HideUnfinishedOptions()
+    {
+        var canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        foreach (var button in canvas.GetComponentsInChildren<Button>(true))
+        {
+            var text = button.GetComponentInChildren<TMP_Text>(true);
+            if (button.name.ToLower().Contains("option") || (text != null && text.text.Trim().ToLower() == "options"))
+                button.gameObject.SetActive(false);
+        }
+        // Quit shared that row with Options; alone, it goes to the middle.
+        if (quitButton != null && quitButton.transform is RectTransform q && Mathf.Approximately(q.anchorMin.x, 0.5f))
+            q.anchoredPosition = new Vector2(0f, q.anchoredPosition.y);
     }
 
     private void OnDestroy()

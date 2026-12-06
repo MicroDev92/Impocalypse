@@ -74,7 +74,7 @@ public class MockNetworkService : MonoBehaviour, INetworkService
 
     public IReadOnlyList<int> GetPlayerIds()
     {
-        return _mockPlayerIds;
+        return new List<int>(_mockPlayerIds);   // a copy, like the real service
     }
 
     public string GetPlayerName(int actorNumber)

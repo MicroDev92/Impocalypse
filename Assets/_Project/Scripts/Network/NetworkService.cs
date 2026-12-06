@@ -27,7 +27,6 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     private int _createAttempts;
 
     // Cached player list for interface
-    private List<int> _cachedPlayerIds = new();
 
     // ============================================
     // SINGLETON & LIFECYCLE
@@ -85,17 +84,17 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
 
     public IReadOnlyList<int> GetPlayerIds()
     {
-        _cachedPlayerIds.Clear();
-
+        // A fresh list every call. It used to be one shared list, cleared and
+        // refilled on each call - so anything that asked for the players while
+        // someone else was looping over them (the Covet pact does, during final
+        // scoring) broke that loop, and the game hung before the final scores.
+        var ids = new List<int>();
         if (PhotonNetwork.CurrentRoom != null)
         {
             foreach (var player in PhotonNetwork.PlayerList)
-            {
-                _cachedPlayerIds.Add(player.ActorNumber);
-            }
+                ids.Add(player.ActorNumber);
         }
-
-        return _cachedPlayerIds;
+        return ids;
     }
 
     public string GetPlayerName(int actorNumber)

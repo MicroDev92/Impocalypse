@@ -70,7 +70,21 @@ namespace StateMachine.States
             if (_timer >= _displayTime || UI.ScoringReveal.SkipAgreed)
             {
                 _transitioned = true;
-                Advance();
+                try
+                {
+                    Advance();
+                }
+                catch (System.Exception e)
+                {
+                    // Never leave the players stuck on the reveal: a failure here
+                    // used to freeze the game with no way out but leaving it.
+                    Debug.LogException(e);
+                    if (_gameManager == null || _gameManager.CurrentRound >= _gameManager.MaxRounds)
+                    {
+                        _eventBus?.Publish(new GameEndedEvent(_gameManager?.GetCumulativeScores() ?? _playerScores));
+                        ServiceLocator.GetService<GameStateMachine>()?.ChangeState<GameOverState>();
+                    }
+                }
             }
         }
 

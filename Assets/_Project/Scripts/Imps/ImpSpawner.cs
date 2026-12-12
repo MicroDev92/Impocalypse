@@ -315,10 +315,12 @@ namespace Imps
         {
             if (!_tucked.ContainsKey(imp))
             {
-                var sr = imp.GetComponentInChildren<SpriteRenderer>();
+                var sr = imp.GetComponent<SpriteRenderer>();
                 _tucked[imp] = (imp.transform.localScale, sr != null ? sr.sortingOrder : 10);
 
-                if (sr != null) sr.sortingOrder = tuckedSortingOrder;
+                // Shadow and ring travel with the imp (order-2, order-1), so they too
+                // must clear the building marker, or the ring hides under the building.
+                imp.SetSortingOrder(Mathf.Max(tuckedSortingOrder, 103));
                 imp.transform.localScale *= buildingTuckScale;
             }
 
@@ -330,8 +332,7 @@ namespace Imps
             if (_tucked.TryGetValue(imp, out var original))
             {
                 imp.transform.localScale = original.scale;
-                var sr = imp.GetComponentInChildren<SpriteRenderer>();
-                if (sr != null) sr.sortingOrder = original.order;
+                imp.SetSortingOrder(original.order);
                 _tucked.Remove(imp);
             }
 

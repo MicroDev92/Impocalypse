@@ -269,6 +269,37 @@ public class BuildingMarkerSpawner : MonoBehaviour
             marker.transform.localScale = new Vector3(k, k, 1f);
         }
 
+        AddContactShadow(marker, sprite);
         return marker;
+    }
+
+    [Header("Contact Shadow")]
+    [Tooltip("Shadow width as a fraction of the building sprite's width.")]
+    [SerializeField] private float shadowWidth = 1.1f;
+    [Tooltip("Shadow height as a fraction of its width (flat = lying on the ground).")]
+    [SerializeField] private float shadowFlatness = 0.40f;
+    [Tooltip("How far up from the sprite's bottom edge the shadow centre sits, as a fraction of the sprite's height.")]
+    [SerializeField] private float shadowLift = -0.04f;
+    [Range(0f, 1f)]
+    [SerializeField] private float shadowOpacity = 0.9f;
+
+    /// <summary>
+    /// A soft blob at the building's base, sized from the sprite's own bounds: without
+    /// it a building reads as a sticker on the tile rather than standing on it.
+    /// Local units of the marker, so it scales with the marker.
+    /// </summary>
+    private void AddContactShadow(GameObject marker, Sprite sprite)
+    {
+        var b = sprite.bounds;
+        var go = new GameObject("Shadow", typeof(SpriteRenderer));
+        go.transform.SetParent(marker.transform, false);
+        float w = b.size.x * shadowWidth;
+        go.transform.localPosition = new Vector3(b.center.x, b.min.y + b.size.y * shadowLift, 0f);
+        go.transform.localScale = new Vector3(w, w * shadowFlatness, 1f);
+
+        var sr = go.GetComponent<SpriteRenderer>();
+        sr.sprite = _Project.Scripts.Visuals.SoftShapes.Blob();
+        sr.color = new Color(0f, 0f, 0f, shadowOpacity);
+        sr.sortingOrder = sortingOrder - 1;
     }
 }

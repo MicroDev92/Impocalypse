@@ -739,7 +739,9 @@ ownership, highlights and buildings; more detail makes it harder to read).*
 
 **Cheap tier — no tileset changes, little or no new art:**
 
-- [ ] **D1. Object shadows + owner rings** — a soft ellipse under every imp
+- [x] **D1. Object shadows + owner rings** (done 2026-12-12: SoftShapes blob + ring in
+      code; imps already had shadows; ring in the owner's palette colour fades in on
+      landing and shrinks with a tucked imp; buildings and Hellgates get a contact shadow) — a soft ellipse under every imp
       and building marker, plus a player-coloured ring under imps. Biggest
       single gain. Sizes derive from each object's own sprite bounds (same
       art-proofing rule as `TileData.FitToCell`), and both sprites can be

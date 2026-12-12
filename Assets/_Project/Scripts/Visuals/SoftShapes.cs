@@ -12,6 +12,7 @@ namespace _Project.Scripts.Visuals
         private const int Size = 64;
         private static Sprite _blob;
         private static Sprite _ring;
+        private static Sprite _glow;
 
         /// <summary>A radial blob with squared falloff (linear leaves a visible rim).</summary>
         public static Sprite Blob()
@@ -23,6 +24,18 @@ namespace _Project.Scripts.Visuals
                 return a * a;
             });
             return _blob;
+        }
+
+        /// <summary>The blob's falloff in white, so a SpriteRenderer colour tints it (glows, souls).</summary>
+        public static Sprite Glow()
+        {
+            if (_glow != null) return _glow;
+            _glow = Build("SoftGlow", d =>
+            {
+                float a = Mathf.Clamp01(1f - d);
+                return a * a;
+            }, white: true);
+            return _glow;
         }
 
         /// <summary>

@@ -160,6 +160,10 @@ public class GridGenerator : MonoBehaviour, IGridService
     void Start()
     {
         GenerateGrid();
+
+        // The Styx comes alive (drifting souls, ripples) - purely visual.
+        if (GetComponent<_Project.Scripts.Visuals.StyxCurrent>() == null)
+            gameObject.AddComponent<_Project.Scripts.Visuals.StyxCurrent>();
     }
     
     private void OnDrawGizmos()

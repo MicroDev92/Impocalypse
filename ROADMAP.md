@@ -377,6 +377,8 @@ determination all worked. Everything below is on top of a working game.
 > **NEXT (decided 2026-12-12):** only work that survives any step-13 direction -
 > Milestone D cheap tier (D1 shadows + owner rings, then a Styx animation), then
 > rejoin after a dropped connection. Bots wait until step 13 is decided.
+> Done 2026-12-12: D1 (owner rings, building shadows); Styx comes alive (StyxCurrent:
+> drifting souls + ripples, own System.Random so the shared board seed is untouched).
 >
 > **Bookmark 2026-12-04 (end of session).**
 > Playtest 3 (Aleksa + 2 friends, full game) said: too many names, nobody knew what went

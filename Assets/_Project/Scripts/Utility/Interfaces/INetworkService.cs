@@ -44,6 +44,12 @@ public interface INetworkService
     string CurrentRoomName { get; }
 
     /// <summary>
+    /// The name of the player who created this room, while they have stepped out
+    /// (dropped, seat still held); null when they are here or gone for good.
+    /// </summary>
+    string AwayHostName { get; }
+
+    /// <summary>
     /// Whether the client is in a room. Being connected is not the same thing:
     /// after B2 a client sits connected on the main menu without a room.
     /// </summary>

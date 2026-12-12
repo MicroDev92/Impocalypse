@@ -32,6 +32,7 @@ public class MockNetworkService : MonoBehaviour, INetworkService
     public string LocalPlayerName => mockPlayerName;
     public int PlayerCount => _mockPlayers.Count;
     public string CurrentRoomName => _mockRoomName;
+    public string AwayHostName => null;
     public bool IsInRoom => _mockRoomName != null;
 
     private string _mockRoomName;

@@ -81,6 +81,14 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     public string LocalPlayerName => PhotonNetwork.LocalPlayer?.NickName ?? string.Empty;
     public int PlayerCount => PhotonNetwork.CurrentRoom?.PlayerCount ?? 0;
     public string CurrentRoomName => PhotonNetwork.CurrentRoom?.Name;
+
+    // Photon always gives a room's creator actor number 1.
+    public string AwayHostName =>
+        PhotonNetwork.CurrentRoom != null
+        && PhotonNetwork.CurrentRoom.Players.TryGetValue(1, out var host)
+        && host.IsInactive
+            ? (string.IsNullOrWhiteSpace(host.NickName) ? "the host" : host.NickName)
+            : null;
     public bool IsInRoom => PhotonNetwork.InRoom;
 
     // ============================================

@@ -166,7 +166,10 @@ public class GameRoomUI : MonoBehaviour
         {
             bool isMaster = _networkService?.IsMasterClient ?? false;
             int count = _networkService?.GetPlayerIds()?.Count ?? 1;
-            statusText.text = !isMaster
+            string awayHost = _networkService?.AwayHostName;
+            statusText.text = awayHost != null
+                ? $"Waiting for {awayHost} to come back..."
+                : !isMaster
                 ? "Waiting for the host to start..."
                 : count < 2
                     ? "Share the room code with your friends to invite them"
@@ -352,13 +355,16 @@ public class GameRoomUI : MonoBehaviour
         if (startButton == null) return;
 
         bool isMaster = _networkService?.IsMasterClient ?? false;
+        // While the room's creator has only stepped out (sending the invite link),
+        // whoever inherited master must not start the game without them.
+        if (_networkService?.AwayHostName != null) isMaster = false;
         startButton.gameObject.SetActive(isMaster);
         startButton.interactable = isMaster;
     }
 
     private void OnStartClicked()
     {
-        if (_networkService?.IsMasterClient == true)
+        if (_networkService?.IsMasterClient == true && _networkService.AwayHostName == null)
         {
             // Close the room before loading. Once the host is in GameScene, PUN's scene
             // sync would drag any late joiner straight into a running game holding no

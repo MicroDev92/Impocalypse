@@ -361,7 +361,24 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-12-04 (end of session) - start here next time.**
+> **Bookmark 2026-12-12 - start here next time.**
+> Since 2026-12-04, all committed locally and on Vercel (v0.7 · 2026-12-06 14:14):
+> the Seven Sins (a2c2366); small things (bcc82a6): invite links (?room=CODE, lobby
+> button "COPY LINK"), version + build date bottom-left in the menu (BuildInfoWriter),
+> any-Altar "Wealth only" text + "Altar (any): X" on the tile, Options hidden;
+> fix 0de9a84: final scoring hung when someone held Covet (GetPlayerIds shared one
+> list that Covet refilled mid-iteration; ScoringState now also ends the game if
+> scoring throws).
+> Playtest 4 (Aleksa + wife): found the Covet hang; her verdict: **"too much like Bunny
+> Kingdom"** - see the four directions under step 13. Not chosen yet; ask her WHAT
+> reminded her (draft, coordinate grid, Strength x Wealth scoring, or the look).
+> Still unverified in a real game: Hoard, Raider, Lust, Covet with 3+ players,
+> multiplayer score agreement, invite links on a phone, Provisions over the network.
+> **NEXT (decided 2026-12-12):** only work that survives any step-13 direction -
+> Milestone D cheap tier (D1 shadows + owner rings, then a Styx animation), then
+> rejoin after a dropped connection. Bots wait until step 13 is decided.
+>
+> **Bookmark 2026-12-04 (end of session).**
 > Playtest 3 (Aleksa + 2 friends, full game) said: too many names, nobody knew what went
 > where; too many pacts (a friend scored 182 from pacts alone); drafted buildings vanished
 > until the build phase. Answered in two packages, all committed locally (not pushed);
@@ -670,6 +687,31 @@ determination all worked. Everything below is on top of a working game.
     - A structural change of our own: board size or shape, round count, or how
       hands are passed.
     - Imp-specific powers (each imp already has its own Blight theme).
+  - **Four concrete directions (discussed 2026-12-12, none chosen):**
+    1. *Circles of Hell* - 7 circles, one per sin; 4 drawn per game, one per round,
+       each bends one rule (Gluttony: bigger hands; Envy: swap a card with a random
+       one from a neighbour; Wrath: Blight hits two tiles; Pride: strongest domain
+       +8 at round end; Greed: Altars count double; Sloth: fewest buildings gets a
+       parchment; Lust: free Provisions, must take both). Cheap; a layer, not a
+       new core.
+    2. *Secret Sin* - each player secretly gets a sin; its pacts score double. Once
+       per game you may accuse someone: right = their double is off, wrong = -5.
+       Drafting becomes bluff and deduction; revealed at scoring, winner is "The
+       Original Sin", others get a title per sin. Medium cost; best with 3-4.
+       Most original of the four (no bluffing in Bunny Kingdom).
+    3. *Last Judgement* - every card carries a sin mark; sin is score (most sinful
+       wins), but after each round Lucifer audits: whoever leads a sin by 3+ is
+       punished (loses a building/Altar, a tile blighted). Changes the scoring
+       core. Medium-high cost, delicate balance.
+    4. *Spreading Hell* - a Corruption phase each round: Hellgate swallows an
+       adjacent tile without a building, the Styx flows one tile and kills
+       resources until a building guards them; buildings become defence. Border
+       war without an "attack" button; changes "a tile is yours forever".
+       High cost (rules, animation, deterministic network sync).
+    Note: 1 and 2 sit on top of the copied core (pick-2-pass, coordinate cards,
+    Strength x Wealth); 3 and 4 change the core. The wife's answer decides which
+    is needed. Aleksa's own starting idea: a war between imp races, each with its
+    own abilities, sins in front, winner = "Original Sin".
   - Alternative to diverging: ask IELLO (the publisher) about a licence.
   - Before going commercial either way: an hour with a lawyer who knows game IP in
     the countries it would be sold in.

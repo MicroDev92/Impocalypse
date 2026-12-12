@@ -379,8 +379,6 @@ determination all worked. Everything below is on top of a working game.
 > rejoin after a dropped connection. Bots wait until step 13 is decided.
 > Done 2026-12-12: D1 (owner rings, building shadows); Styx comes alive (StyxCurrent:
 > drifting souls + ripples, own System.Random so the shared board seed is untouched).
-> Also 2026-12-12: phone share sheet on the invite button; Start blocked while the
-> room's creator has stepped out; D2 props (see Milestone D).
 > Lobby rejoin (2026-12-12, Aleksa: the host leaves the browser to send the link and
 > the room dies): PlayerTtl + EmptyRoomTtl 5 min, a drop in the lobby scene auto-runs
 > ReconnectAndRejoin (3 tries) and the original host takes master back; explicit
@@ -756,10 +754,9 @@ ownership, highlights and buildings; more detail makes it harder to read).*
       single gain. Sizes derive from each object's own sprite bounds (same
       art-proofing rule as `TileData.FitToCell`), and both sprites can be
       generated in code, so this can start with no art at all.
-- [~] **D2. Scatter props + board lighting** (props done 2026-12-12: ArtGen props.js -
-      bones, horn, dead shrub, embers; BoardProps seeds them from mapSeed, ~40% of
-      Ashlands, top half of the tile, tinted into the ground, hidden under buildings.
-      Vignette/grade not done: the board edge tiles must stay readable - judge first) — bones, skulls, rocks, dead
+- [ ] **D2. Scatter props + board lighting** (2026-12-12: props as separate sprites tried
+      and removed - Aleksa: they look stuck on top of the tiles. Next: paint them INTO
+      the Ashlands art instead, see the plan in the bookmark) — bones, skulls, rocks, dead
       trees strewn on tiles (seeded, non-interactive, they get shadows too),
       plus a vignette and a single global grade. A large part of why reference
       mockups look "alive" — mockup boards are never bare, and one consistent

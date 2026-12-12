@@ -164,9 +164,6 @@ public class GridGenerator : MonoBehaviour, IGridService
         // The Styx comes alive (drifting souls, ripples) - purely visual.
         if (GetComponent<_Project.Scripts.Visuals.StyxCurrent>() == null)
             gameObject.AddComponent<_Project.Scripts.Visuals.StyxCurrent>();
-        // Bones, horns, shrubs and embers on empty Ashlands - purely visual.
-        if (GetComponent<_Project.Scripts.Visuals.BoardProps>() == null)
-            gameObject.AddComponent<_Project.Scripts.Visuals.BoardProps>();
     }
     
     private void OnDrawGizmos()

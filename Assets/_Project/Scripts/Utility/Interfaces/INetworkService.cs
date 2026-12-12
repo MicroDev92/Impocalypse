@@ -205,6 +205,13 @@ public interface INetworkService
     event Action<int, string> OnMasterClientChanged;
 
     /// <summary>
+    /// True while the connection dropped in the lobby and we are rejoining the same
+    /// room (a phone that left the browser to send the invite link). False when the
+    /// attempt ended either way.
+    /// </summary>
+    event Action<bool> OnRejoining;
+
+    /// <summary>
     /// Fired when a network event is received.
     /// Parameters: eventCode, data, senderActorNumber
     /// </summary>

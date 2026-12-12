@@ -24,6 +24,11 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     private const int MaxCreateAttempts = 5;
 
     private bool _pendingRoomIsPublic;
+
+    private const int RejoinWindowMs = 300000;
+    private bool _leavingOnPurpose;   // LeaveRoom was asked for: a drop is anything else
+    private bool _rejoining;
+    private bool _wasMasterBeforeDrop;
     private int _createAttempts;
 
     // Cached player list for interface
@@ -92,7 +97,8 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
         if (PhotonNetwork.CurrentRoom != null)
         {
             foreach (var player in PhotonNetwork.PlayerList)
-                ids.Add(player.ActorNumber);
+                if (!player.IsInactive) // stepped out (PlayerTtl): not at the table right now
+                    ids.Add(player.ActorNumber);
         }
         return ids;
     }
@@ -122,6 +128,7 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     public event Action<int, string> OnPlayerJoined;
     public event Action<int, string> OnPlayerLeft;
     public event Action<int, string> OnMasterClientChanged;
+    public event Action<bool> OnRejoining;
     public event Action<byte, object, int> OnEventReceived;
     public event Action OnRoomJoined;
     public event Action OnRoomLeft;
@@ -310,7 +317,10 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
         if (!PhotonNetwork.InRoom) return;
 
         Debug.Log("[NetworkService] Leaving room");
-        PhotonNetwork.LeaveRoom();
+        _leavingOnPurpose = true;
+        // false: someone who chose to leave is gone for good, not "away" holding a
+        // seat for PlayerTtl.
+        PhotonNetwork.LeaveRoom(false);
     }
 
     public void SetRoomOpen(bool open)
@@ -351,6 +361,14 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
         // ones are what Quick Play matches against, private ones can only be reached
         // by someone who was told the code.
         IsVisible = isPublic,
+
+        // A phone that leaves the browser (to send the invite link) stops running the
+        // game, and Photon drops it after ~10 s. Without these the host's room died
+        // with it. Now a dropped player keeps their place for 5 minutes, and a room
+        // whose only player stepped out stays up for 5 minutes (Photon Cloud's cap),
+        // so the host can come back - and friends can already join meanwhile.
+        PlayerTtl = RejoinWindowMs,
+        EmptyRoomTtl = RejoinWindowMs,
 
         CustomRoomProperties = new Hashtable
         {
@@ -429,13 +447,59 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
 
     public override void OnLeftRoom()
     {
+        bool onPurpose = _leavingOnPurpose;
+        _leavingOnPurpose = false;
+
+        // Photon reports a dropped connection as "left room" first, then
+        // OnDisconnected. In the lobby that is not the end: OnDisconnected rejoins.
+        if (!onPurpose && InLobbyScene())
+        {
+            Debug.Log("[NetworkService] Dropped out of the lobby room - will rejoin");
+            _wasMasterBeforeDrop = PhotonNetwork.LocalPlayer != null && PhotonNetwork.LocalPlayer.IsMasterClient;
+            _rejoining = true;
+            return;
+        }
+
         Debug.Log("[NetworkService] Left room");
+        OnRoomLeft?.Invoke();
+    }
+
+    private bool InLobbyScene() =>
+        !string.IsNullOrEmpty(lobbySceneName) && SceneManager.GetActiveScene().name == lobbySceneName;
+
+    /// <summary>Gives up on rejoining: back to the menu, the same way as leaving.</summary>
+    private void RejoinFailed(string why)
+    {
+        Debug.LogWarning($"[NetworkService] Rejoin failed: {why}");
+        _rejoining = false;
+        OnRejoining?.Invoke(false);
         OnRoomLeft?.Invoke();
     }
 
     public override void OnJoinedRoom()
     {
         Debug.Log($"[NetworkService] Joined room: {PhotonNetwork.CurrentRoom.Name}");
+
+        if (_rejoining)
+        {
+            _rejoining = false;
+            _rejoinTries = 0;
+            OnRejoining?.Invoke(false);
+
+            // The game started without us while we were away: there is no seat to
+            // come back to in a running game yet (that is the bigger reconnect job).
+            if (!PhotonNetwork.CurrentRoom.IsOpen)
+            {
+                Debug.LogWarning("[NetworkService] Rejoined, but the game has already started - leaving");
+                LeaveRoom();
+                return;
+            }
+
+            // A friend may have inherited the host role while we were gone. The host
+            // who made the room takes it back, so the Start button is where they expect.
+            if (_wasMasterBeforeDrop && !PhotonNetwork.IsMasterClient)
+                PhotonNetwork.CurrentRoom.SetMasterClient(PhotonNetwork.LocalPlayer);
+        }
 
         foreach (var player in PhotonNetwork.PlayerList)
         {
@@ -457,6 +521,12 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     public override void OnJoinRoomFailed(short returnCode, string message)
     {
         Debug.LogError($"[NetworkService] Failed to join room: {message} (Code: {returnCode})");
+
+        if (_rejoining)
+        {
+            RejoinFailed(message);
+            return;
+        }
 
         // Photon's own text is written for a log, not for someone who just mistyped
         // four letters.
@@ -503,8 +573,29 @@ public class NetworkService : MonoBehaviourPunCallbacks, INetworkService, IOnEve
     public override void OnDisconnected(DisconnectCause cause)
     {
         Debug.Log($"[NetworkService] Disconnected: {cause}");
+
+        if (_rejoining)
+        {
+            // First drop: try to get back into the same room with the same seat.
+            // A failed attempt lands here again with the peer still disconnected,
+            // and ReconnectAndRejoin refuses a second time only if nothing is left
+            // to rejoin - so allow a few tries, then give up.
+            if (_rejoinTries < MaxRejoinTries && PhotonNetwork.ReconnectAndRejoin())
+            {
+                _rejoinTries++;
+                Debug.Log($"[NetworkService] Rejoining the lobby room (try {_rejoinTries})");
+                OnRejoining?.Invoke(true);
+                return;
+            }
+            _rejoinTries = 0;
+            RejoinFailed(cause.ToString());
+        }
+
         OnDisconnectedFromServer?.Invoke(cause.ToString());
     }
+
+    private const int MaxRejoinTries = 3;
+    private int _rejoinTries;
 
     // ============================================
     // PHOTON EVENT CALLBACK

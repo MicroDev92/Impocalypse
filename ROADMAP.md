@@ -379,6 +379,12 @@ determination all worked. Everything below is on top of a working game.
 > rejoin after a dropped connection. Bots wait until step 13 is decided.
 > Done 2026-12-12: D1 (owner rings, building shadows); Styx comes alive (StyxCurrent:
 > drifting souls + ripples, own System.Random so the shared board seed is untouched).
+> Lobby rejoin (2026-12-12, Aleksa: the host leaves the browser to send the link and
+> the room dies): PlayerTtl + EmptyRoomTtl 5 min, a drop in the lobby scene auto-runs
+> ReconnectAndRejoin (3 tries) and the original host takes master back; explicit
+> leaves are LeaveRoom(false); GetPlayerIds skips inactive players. Tested in the
+> Editor with a forced disconnect; NOT yet on a real phone. In-game drops still end
+> the game (that is the bigger reconnect job, plan A).
 >
 > **Bookmark 2026-12-04 (end of session).**
 > Playtest 3 (Aleksa + 2 friends, full game) said: too many names, nobody knew what went

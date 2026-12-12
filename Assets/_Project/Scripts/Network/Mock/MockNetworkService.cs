@@ -45,6 +45,9 @@ public class MockNetworkService : MonoBehaviour, INetworkService
     public event Action<int, string> OnPlayerJoined;
     public event Action<int, string> OnPlayerLeft;
     public event Action<int, string> OnMasterClientChanged;
+#pragma warning disable CS0067 // the mock never drops
+    public event Action<bool> OnRejoining;
+#pragma warning restore CS0067
     public event Action<byte, object, int> OnEventReceived;
     public event Action OnRoomJoined;
     public event Action OnRoomLeft;

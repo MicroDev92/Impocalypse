@@ -53,6 +53,7 @@ public class GameRoomUI : MonoBehaviour
             _networkService.OnPlayerLeft += OnNetworkPlayerLeft;
             _networkService.OnMasterClientChanged += OnMasterChanged;
             _networkService.OnRoomLeft += OnRoomLeft;
+            _networkService.OnRejoining += OnRejoining;
         }
 
         if (startButton != null)
@@ -83,6 +84,7 @@ public class GameRoomUI : MonoBehaviour
             _networkService.OnPlayerLeft -= OnNetworkPlayerLeft;
             _networkService.OnMasterClientChanged -= OnMasterChanged;
             _networkService.OnRoomLeft -= OnRoomLeft;
+            _networkService.OnRejoining -= OnRejoining;
         }
     }
 
@@ -102,6 +104,13 @@ public class GameRoomUI : MonoBehaviour
     /// menu's own cleanup would then be racing this one.
     /// </summary>
     private void OnRoomLeft() => SceneManager.LoadScene(mainMenuScene);
+
+    /// <summary>Back from another app: the connection dropped and we are getting our seat back.</summary>
+    private void OnRejoining(bool active)
+    {
+        if (active && statusText != null) statusText.text = "Reconnecting...";
+        if (startButton != null && active) startButton.interactable = false;
+    }
 
     private void OnNetworkPlayerJoined(int actorNumber, string nickname)
     {

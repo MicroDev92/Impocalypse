@@ -361,7 +361,28 @@ determination all worked. Everything below is on top of a working game.
 
 ## Milestone C2 — Readability & Feedback (planned 2026-11-14) ← **YOU ARE HERE**
 
-> **Bookmark 2026-12-12 - start here next time.**
+> **Bookmark 2026-12-12 (end of session) - start here next time.**
+> **NEXT: Ashlands art with the props painted IN (planned, not started).** Props as
+> separate sprites were tried and removed (they read as stickers: heavy ink outline,
+> upright side view on top-down ground, no contact with the ground). Plan, in
+> Tools/ArtGen/tiles.js (paintAshlands):
+> - Top-down only (Ashlands rotates 90 deg and mirrors): bones lying flat, horn lying
+>   flat, thorny roots spreading from a crack instead of an upright shrub.
+> - Drawn like the existing stones: outline in the crack colour, not INK; colours
+>   pulled toward ash (dusty bone, not white).
+> - Half buried (an ash lip over part of a bone, ribs rising out of the ground) and
+>   tied to the cracks (roots grow out of one, a bone lies on its edge).
+> - Low contrast: at 22-61 px the tile must still read as empty Ashlands.
+> - 6 variants instead of 4: two bare (today's a and d) + four with one motif each
+>   (half-buried ribcage; horn + scattered bones; thorn roots from a crack; a claw
+>   print). Motifs off-centre (Altars and buildings cover the middle).
+> - No embers: orange glow on Ashlands would read as Cinders.
+> Steps: (1) comparison sheet in ArtGen - current vs new at 1024 / 61 / 22 px + mock
+> board -> Aleksa picks; (2) export, copy to Assets/Art/Tiles, add the variants to
+> GridGenerator.ashlandsVariants (scene), Editor screenshot.
+> Deployed 2026-12-12: everything up to the props removal (394a147).
+>
+> **Bookmark 2026-12-12 (mid-session).**
 > Since 2026-12-04, all committed locally and on Vercel (v0.7 · 2026-12-06 14:14):
 > the Seven Sins (a2c2366); small things (bcc82a6): invite links (?room=CODE, lobby
 > button "COPY LINK"), version + build date bottom-left in the menu (BuildInfoWriter),
